@@ -1,0 +1,8 @@
+node_modules/
+.witness/
+*.witnessbak
+data/survivors*.json
+__pycache__/
+*.pyc
+.venv/
+.env

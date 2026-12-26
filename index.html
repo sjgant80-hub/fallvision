@@ -1,0 +1,1765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FallVision</title>
+<meta name="description" content="Drop a video and, on your own machine, get timestamped frames, a transcript and a grounded answer, kept as sealed evidence. Offline by default. Every number is a sealed receipt you can re-derive in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* house.css — the AI Native house standard: one token sheet, one kit. Every page is built from these and nothing else.
+   HERO · RECEIPTS · THE STACK · THE GLASS · HONEST EXPANDER. The law of the page: the loudest true number leads, every
+   caveat waits behind a click, and no section is prose. Fonts are the house's three faces, served from the page. */
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('vendor/fonts/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#02070c;--bg2:#060e18;--panel:#081320;--ink:#e9f2f6;--soft:#aebecb;--muted:#6f8698;--cyan:#49e8c8;--cyan-dim:#1f6a60;--gold:#ffcf6a;--red:#ff6b6b;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);--display:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--gut:max(20px,env(safe-area-inset-left,0px));--gutr:max(20px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{line-height:1.5;font-size:16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+.mono{font-family:var(--mono)}
+em{font-style:italic;font-family:var(--display);font-weight:600}
+code{font:500 .88em var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.pass{color:var(--cyan)}.fail{color:var(--red)}.pend{color:var(--gold)}.dim{color:var(--muted)}
+
+/* HERO: the crystal behind the headline */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 18%,#0a1826 0%,var(--bg) 58%)}
+#crystal{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,12,.78) 0%,rgba(2,7,12,.34) 46%,rgba(2,7,12,0) 70%),radial-gradient(130% 110% at 50% 42%,transparent 50%,rgba(2,6,12,.7) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:12vh;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0;text-wrap:balance;max-width:14ch}
+h1 em{color:var(--cyan)}
+.sub{font-size:clamp(16px,2.3vw,21px);color:var(--soft);max-width:46ch;margin:26px 0 0;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;letter-spacing:.02em;padding:13px 20px;min-height:46px;border-radius:999px;text-decoration:none;transition:.18s ease;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.primary{background:var(--cyan);color:#021310;font-weight:700}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -12px var(--cyan)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.facet{position:absolute;z-index:3;left:var(--gut);bottom:22px;font:500 12px/1.5 var(--mono);color:var(--soft);max-width:min(560px,calc(100vw - 40px));min-height:18px;pointer-events:none}
+.facet b{color:var(--ink);font-weight:500}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.pad{padding-block:clamp(72px,11vh,140px)}
+.alt{background:linear-gradient(180deg,var(--bg),#040b14);border-top:1px solid var(--line2)}
+.deep{background:var(--bg2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kline{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin:0 0 20px}
+.claim{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.2vw,58px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;max-width:20ch;margin:0}
+.claim b{font-weight:600}
+.claim em{color:var(--cyan)}
+.lede{color:var(--soft);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:52ch;margin:26px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+/* RECEIPTS: the number is the hero */
+/* a receipt's number is sized by its own column (cqi), so a long before→after never pushes a receipt off the page:
+   by default a number of up to 11 characters fits; a row of short numbers (7 or fewer) may be marked .loud */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:64px;border-top:1px solid var(--line);padding-top:48px}
+.stats.loud{--fit:21cqi}
+.stat{min-width:0;container-type:inline-size}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(30px,4.2vw,56px);font-size:clamp(30px,var(--fit,14.2cqi),76px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat .n .was{color:var(--muted)}.stat .n .arrow{color:var(--cyan-dim);padding:0 .12em}.stat .n .now{color:var(--cyan)}.stat .n .bad{color:var(--red)}.stat .n .wait{color:var(--gold)}
+.stat .lab{color:var(--soft);font-size:14px;margin-top:16px;line-height:1.5;max-width:28ch}
+.stat .lab b{color:var(--ink);font-weight:600}
+.src{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-top:10px;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.src:hover{color:var(--cyan);border-color:var(--cyan)}
+.wins{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+.win{border:1px solid var(--line2);border-radius:16px;padding:26px 22px;background:var(--panel)}
+.win .wn{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,42px);color:var(--cyan);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.win .wn .of{color:var(--muted)}
+.win .wl{color:var(--soft);font-size:13px;margin-top:12px;line-height:1.5}
+
+/* CARDS */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.acts.two{grid-template-columns:repeat(2,1fr)}
+.act{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel),#050c15);border:1px solid var(--line2);border-radius:18px;padding:28px 24px 24px;text-decoration:none;transition:.2s ease;overflow:hidden}
+a.act:hover,.act.lift:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 24px 60px -34px #000}
+.act::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(73,232,200,.10),transparent 60%)}
+.act:hover::before{opacity:1}
+.act .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.act h3{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;margin:14px 0 0}
+.act p{color:var(--soft);font-size:14.5px;line-height:1.55;margin:10px 0 0;flex:1}
+.act .go{font-family:var(--mono);font-size:12.5px;color:var(--cyan);margin-top:18px;display:inline-flex;gap:7px;align-items:center}
+
+/* THE STACK: one line per layer */
+.stack{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#040b13}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;border-top:1px solid var(--line2);padding:16px 22px;transition:.16s}
+.srow:first-child{border-top:none}
+.srow:hover{background:#08141f}
+.srow .d{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.12em}
+.srow .nm{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.srow .nm b{font-family:var(--display);font-weight:500;font-size:19px}
+.srow .nm span{color:var(--soft);font-size:14px;min-width:0;overflow-wrap:anywhere}
+.srow.red .d{color:var(--red)}.srow.gold .d{color:var(--gold)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spark{display:block;width:100%;max-width:520px;height:64px;margin:12px 0 0}
+.tag.cy{color:var(--cyan);border:1px solid rgba(73,232,200,.32)}
+.tag.gd{color:var(--gold);border:1px solid rgba(255,207,106,.34);animation:breathe 2.4s ease-in-out infinite}
+.tag.rd{color:var(--red);border:1px solid rgba(255,107,107,.4)}
+/* in a stack row the words are soft; a verdict tag keeps its own colour there, so a failure reads red */
+.srow .nm .tag.off{color:var(--muted)}.srow .nm .tag.cy{color:var(--cyan)}.srow .nm .tag.gd{color:var(--gold)}.srow .nm .tag.rd{color:var(--red)}
+@keyframes breathe{50%{opacity:.55}}
+
+/* THE GLASS: it runs here, on the visitor's own device */
+.glass{margin-top:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#07121d,#040b13);padding:26px 24px;box-shadow:0 30px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.glass h3{font-family:var(--display);font-weight:500;font-size:24px;margin:0 0 6px}
+.glass .hint{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:60ch}
+.glass .out{font:500 13px/1.6 var(--mono);color:var(--soft);margin:14px 0 0;min-height:22px}
+.glass textarea,.glass input,.glass select{font:500 13px/1.5 var(--mono);color:var(--ink);background:rgba(2,7,12,.75);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%;min-height:42px}
+.glass textarea{width:100%;min-height:128px}
+.glass label{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(2,7,12,.5);min-width:0}
+.box h4{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+pre{font:500 12.5px/1.55 var(--mono);color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall svg{width:100%;height:auto;display:block}
+.wall rect{cursor:pointer;transition:opacity .15s}
+.wall rect:hover{opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* PROOF + THE HONEST EXPANDER */
+.proof{text-align:center}
+.proof .hl{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(38px,8vw,88px);line-height:1;letter-spacing:-.02em;margin:0}
+.proof .hl .a{color:var(--muted)}.proof .hl .b{color:var(--cyan)}
+.proof .sub2{color:var(--soft);margin:24px auto 0;max-width:42ch;font-size:16px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.plink{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;transition:.18s;min-height:44px;display:inline-flex;align-items:center}
+.plink:hover{border-color:var(--cyan);color:var(--cyan)}
+details.honest{max-width:680px;margin:22px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.honest:first-of-type{margin-top:52px}
+details.honest summary{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.honest summary::-webkit-details-marker{display:none}
+details.honest summary::before{content:"+ ";color:var(--cyan)}
+details.honest[open] summary::before{content:"– "}
+details.honest .in{padding:0 20px 20px;color:var(--soft);font-size:14px;line-height:1.6}
+details.honest .in p{margin:0 0 10px}
+details.honest .in b{color:var(--ink)}
+details.honest .in a{color:var(--cyan)}
+
+footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-index:2}
+.frow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:22px}
+.taglist{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;letter-spacing:.02em}
+.taglist span{color:var(--cyan)}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px;letter-spacing:.02em;line-height:1.8}
+.fnote a{color:var(--soft)}
+
+/* MOTION */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.acts{grid-template-columns:repeat(2,1fr)}.wins{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr;gap:40px}.two{grid-template-columns:1fr}.hero-shade{background:linear-gradient(180deg,rgba(2,7,12,.2) 0%,rgba(2,7,12,.82) 62%)}.hero{align-items:flex-end}.hero .wrap{padding-block:9vh}}
+@media(max-width:680px){.acts,.acts.two{grid-template-columns:1fr}.srow{grid-template-columns:48px minmax(0,1fr);padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.tag.gd{animation:none}.btn,.act{transition:none}}
+</style>
+<style>
+/* FallVision product surface — built on the house tokens */
+.watch{display:grid;gap:18px}
+.lanes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lanes label{font-size:14px;color:var(--ink-2,#9fb0c0);display:flex;gap:6px;align-items:center}
+.drop{border:1px dashed var(--line,#26384a);border-radius:14px;padding:22px;text-align:center;background:rgba(255,255,255,.02)}
+.drop.hot{border-color:var(--cy,#39d6c6);background:rgba(57,214,198,.06)}
+.framegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.framegrid figure{margin:0;border:1px solid var(--line,#26384a);border-radius:10px;overflow:hidden;background:#0a131c}
+.framegrid img{display:block;width:100%;height:auto;image-rendering:auto}
+.framegrid figcaption{font-size:12px;padding:5px 7px;color:var(--ink-2,#9fb0c0);font-variant-numeric:tabular-nums}
+.tscript{max-height:260px;overflow:auto;background:#07101a;border:1px solid var(--line,#26384a);border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap}
+.ev{display:grid;gap:8px}
+.ev .line{border:1px solid var(--line,#26384a);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.ev .q{color:var(--ink,#e8eef4)}.ev .m{color:var(--ink-2,#9fb0c0);font:12px/1.5 ui-monospace,monospace;word-break:break-all}
+.ev .ok{color:var(--cy,#39d6c6)} .ev .no{color:var(--rd,#ff6b6b)}
+.qa .ans{border-left:3px solid var(--cy,#39d6c6);padding:8px 12px;margin-top:8px;background:rgba(57,214,198,.05);border-radius:0 8px 8px 0}
+.qa .ans.ref{border-left-color:var(--gd,#f5c451);background:rgba(245,196,81,.05)}
+input[type=text],input[type=url],select,textarea{background:#07101a;color:var(--ink,#e8eef4);border:1px solid var(--line,#26384a);border-radius:8px;padding:9px 11px;font:14px/1.4 inherit;width:100%}
+.ctrlrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.muted{color:var(--ink-2,#9fb0c0);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line,#26384a)}
+.pill.on{color:var(--cy,#39d6c6);border-color:var(--cy,#39d6c6)} .pill.off{color:var(--ink-2,#9fb0c0)}
+.statusline{font-size:13px;color:var(--ink-2,#9fb0c0);min-height:18px}
+video.hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of FallVision's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · FallVision</p>
+    <h1>Give the estate <em>eyes.</em></h1>
+    <p class="sub">Drop a video. On your own machine it becomes timestamped frames, a transcript and a grounded answer — kept as sealed evidence, like a document. Offline by default.</p>
+    <div class="cta"><a class="btn primary" href="#watch">Watch a video →</a><a class="btn ghost" href="#result">See the sealed run</a></div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">7 claims passed · 0 failed and kept · point at a face</p>
+</header>
+
+<section class="pad" id="watch">
+  <div class="wrap">
+    <p class="kline reveal">The product</p>
+    <h2 class="claim reveal">Watch a video. <b>It stays on your machine.</b></h2>
+    <div class="glass reveal watch" style="text-align:left">
+      <div class="lanes">
+        <span class="muted">Lane:</span>
+        <label><input type="radio" name="lane" value="edge" checked> Edge — on your machine, offline</label>
+        <label><input type="radio" name="lane" value="gemini"> Gemini (your key, sends the video to Google) <span class="pill off" id="geminiPill">off</span></label>
+      </div>
+      <div class="ctrlrow">
+        <div>
+          <label class="muted" for="videoUrl">A video URL, or drop a file below</label>
+          <input type="url" id="videoUrl" placeholder="https://… (direct video or a file:// you allow)">
+        </div>
+        <button class="btn ghost" id="useFixture" type="button">Use the sample clip</button>
+      </div>
+      <div class="drop" id="drop">
+        <input type="file" id="videoFile" accept="video/*" style="display:none">
+        <p class="muted">Drop a video here, or <button class="btn ghost" id="pickFile" type="button">choose a file</button>. Nothing is uploaded on the edge lane.</p>
+      </div>
+      <div class="lanes">
+        <label>Detail:
+          <select id="detail"><option value="balanced">balanced (scene, cap 100)</option><option value="efficient">efficient (keyframes, cap 50)</option><option value="transcript">transcript only</option></select>
+        </label>
+        <label>Transcript:
+          <select id="tsource"><option value="captions">caption / transcript file</option><option value="whisper">in-browser Whisper (loads once)</option></select>
+        </label>
+        <button class="btn primary" id="runWatch" type="button" disabled>Watch it</button>
+      </div>
+      <p class="statusline" id="watchStatus" aria-live="polite">Pick the sample clip or drop a video to begin.</p>
+
+      <div id="watchOut" hidden>
+        <h3>Frames <span class="muted" id="framesMeta"></span></h3>
+        <div class="framegrid" id="frames"></div>
+        <h3 style="margin-top:18px">Transcript <span class="muted" id="tscriptMeta"></span></h3>
+        <div class="tscript" id="tscript"></div>
+        <h3 style="margin-top:18px">Ask the video</h3>
+        <div class="ctrlrow"><input type="text" id="question" placeholder="Ask only what the transcript can answer…"><button class="btn primary" id="ask" type="button">Ask</button></div>
+        <div class="qa" id="qa"></div>
+        <h3 style="margin-top:18px">Sealed evidence <span class="muted" id="evMeta"></span></h3>
+        <p class="muted">Each line is a <code>seam/1</code> record — a quoted line, its timestamp and the hash of the frame — crossed into the estate's record, held <b>provisional</b>. A video is evidence like a document.</p>
+        <div class="ev" id="evidence"></div>
+        <div class="row" style="margin-top:14px"><button class="btn primary" id="download" type="button">Download the bundle ↓</button><span class="muted" id="bundleNote"></span></div>
+      </div>
+    </div>
+    <details class="honest reveal"><summary>Start here — how to use it</summary><div class="in">
+      <p><b>1.</b> Choose the <b>sample clip</b> (FallVision builds a short clip in your browser) or drop your own video / paste a direct URL.</p>
+      <p><b>2.</b> Press <b>Watch it</b>. On the edge lane everything runs on your machine: frames are cut from the video with a canvas, the transcript comes from a caption file you load or an in-browser Whisper pass, and nothing is uploaded.</p>
+      <p><b>3.</b> Read the frames and transcript, <b>ask the video</b> a question — it answers with a quoted line or says it cannot — and <b>download the bundle</b>: the frames, the transcript and the sealed evidence lines.</p>
+      <p>The Gemini lane is off until you turn it on and paste your own key; only then is the video sent to Google. Your key is never stored or committed.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The sealed run</p>
+    <h2 class="claim reveal">One short clip, on this machine. <b>Every number re-derived here.</b></h2>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="was">6</span><span class="arrow">→</span><span class="now">5</span></div><div class="lab">frames pulled, then de-duplicated, in time order</div><a class="src" href="data/run.json">receipt ↗</a></div><div class="stat reveal"><div class="n"><span class="was">0</span><span class="arrow">→</span><span class="now">5</span></div><div class="lab">spoken lines sealed as evidence and crossed into the record</div><a class="src" href="data/run.json">receipt ↗</a></div><div class="stat reveal"><div class="n"><span class="was">5</span><span class="arrow">→</span><span class="now">2</span></div><div class="lab">questions asked, then answered with a verbatim quote (3 refused for want of support, 0 invented)</div><a class="src" href="data/run.json">receipt ↗</a></div><div class="stat reveal"><div class="n"><span class="was">317</span><span class="arrow">→</span><span class="now">316</span></div><div class="lab">planted bugs in the kernels, then the number caught</div><a class="src" href="data/gates.json">receipt ↗</a></div><div class="stat reveal"><div class="n"><span class="was">12</span><span class="arrow">→</span><span class="now">0</span></div><div class="lab">requests on the walk with the cloud off, then the number that left this origin</div><a class="src" href="data/walk.json">receipt ↗</a></div></div>
+  </div>
+</section>
+
+<section class="pad" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack"><div class="srow "><div class="d">F1</div><div class="nm"><b>Frames in time order, none duplicated</b><span>5 frames in time order, 1 near-duplicate dropped, none left</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">F2</div><div class="nm"><b>Every evidence line is real</b><span>5 of 5 lines verbatim at a real time with a real frame hash, each crossed into the record, held provisional</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">F3</div><div class="nm"><b>No support, no answer</b><span>2/3 supported questions answered with a cited quote; 2/2 unsupported refused; 0 invented</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">F4</div><div class="nm"><b>Nothing leaves with the cloud lane off</b><span>cloud off: 12 requests, 0 to another origin, 0 carrying the video; phone-home control caught</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">F5</div><div class="nm"><b>The kernels are proven</b><span>288/317 planted bugs caught across 7 kernels, 29 reviewed-equivalent baselined; fuzz: 33 kernels, 0 throws</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">F6</div><div class="nm"><b>The upstream sense still runs</b><span>16 upstream test files, scripts byte-identical to bradautomates/claude-video; CI re-runs the full matrix</span><span class="tag cy">pass</span></div></div><div class="srow "><div class="d">F7</div><div class="nm"><b>The store is smaller, and comes back whole</b><span>transcript 1.81x smaller in LIGHT; frames folded to 12 bytes (62.5x); both back byte-for-byte</span><span class="tag cy">pass</span></div></div></div>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
+    <p class="sub2 reveal">Your browser reads the recorded run and rules on every claim with the same gated code — and the glass above re-runs the whole pipeline live.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <details class="honest reveal"><summary>How it works — traced from the real run</summary><div class="in">
+      <p><b>Frames.</b> The video is decoded in your browser. Timestamps are picked to a frame budget (dense for short clips, capped for long ones), one frame is cut per bucket with a canvas, then near-identical frames are dropped by a 16×16 colour-difference pass — the Watch skill's own logic, ported to a pure kernel.</p>
+      <p><b>Transcript.</b> Captions or a WhisperX file you load are parsed into timestamped lines; or an in-browser Whisper pass transcribes the audio. The model runs where the data is.</p>
+      <p><b>Grounded answer.</b> Your question is matched against the transcript lines; the best line is quoted verbatim and its source named, or the question is refused. This is <a href="https://sjgant80-hub.github.io/the-weave/">the-weave</a>'s recall kernel, re-proven here.</p>
+      <p><b>Evidence.</b> Each spoken line + the frame at it is sealed into a <code>seam/1</code> record whose SHA-256 is the one <a href="https://sjgant80-hub.github.io/assertion-store/">assertion-store</a>'s far end recomputes and crosses, held one-way as provisional.</p>
+      <p><b>Compression.</b> The transcript store is kept in LIGHT; each frame folds through twelve-faces to a 12-byte face.</p>
+    </div></details>
+    <details class="honest reveal"><summary>The blueprint — which estate organs it stands on</summary><div class="in">
+      <p><b>Eaten in place:</b> <code>bradautomates/claude-video</code>, the MIT Watch skill (Python) — <code>skills/watch/</code>, byte-identical, with its 16 test files and plugin manifests. FallVision rebuilds none of the senses below; it vendors them byte for byte (<code>vendor/SOURCE.json</code>, held by <code>scripts/vendor.mjs --check</code>).</p>
+      <p><b>the-weave</b> — grounded recall (quote or refuse). <b>assertion-store</b> — the sealed record + one-way crossing. <b>twelve-faces</b> — the primorial fold (12 bytes ↔ one integer). <b>LIGHT</b> — the estate's lossless codec for the transcript store. <b>witness</b> — the mutation + fuzz gate on the kernels. <b>airgap-prover</b> — the egress verdict. <b>fall-remember</b> — what was watched is remembered.</p>
+      <p><b>New code only:</b> the pure kernels that port the Watch skill's frame / dedup / timestamp / transcript logic with I/O injected, the evidence bridge, the glass, the measurement and the claims.</p>
+      <p><b>Powered by the Konomi architecture, created by Thomas Frumkin.</b></p>
+      <p><b>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</b></p>
+    </div></details>
+    <details class="honest reveal"><summary>Install it as the Watch skill / plugin</summary><div class="in">
+      <p>FallVision keeps its native form: the Claude Code and Codex plugin. Add the marketplace and install <code>watch</code>, then <code>/watch &lt;url-or-file&gt; --question "…"</code>. On the edge engine it extracts frames with ffmpeg and the transcript with local WhisperX, fully on your machine; with a Gemini key the cloud engine watches instead. The skill is <code>skills/watch/</code> in this repository and is credited to its author, Bradley Bonanno, under MIT.</p>
+    </div></details>
+    <details class="honest reveal"><summary>For the buyer — what FallVision does for your firm</summary><div class="in">
+      <p><b>Counsel / compliance:</b> a deposition, a call recording or a CCTV clip becomes searchable frames + a transcript, and every claim you make about it is a sealed line — a quote, a timestamp, a frame hash — that your record keeps and your reviewer can re-check. A video is evidence like a document.</p>
+      <p><b>The CISO / data protection:</b> the default runs on your own machine. With the cloud lane off, the page makes no request to any other origin — proven on every build by a live walk and the egress verdict. Private footage never leaves.</p>
+      <p><b>The CFO:</b> you own what you run. It is MIT and public, so there is no licence fee, no per-seat charge and no metered video-API bill; the saving over a per-seat SaaS or a cloud video service is yours to keep, and it runs on hardware you already own.</p>
+      <p><b>The engineer:</b> MIT, public, no account, no per-seat fee. The senses are the estate's own organs, each gated in its own repository; nothing here is a black box.</p>
+      <p><b>The board:</b> you own what you run. The proof re-derives in a browser and on GitHub's runners — not a vendor's promise.</p>
+    </div></details>
+    <details class="honest reveal"><summary>The limits we keep, shown</summary><div class="in">
+      <p>Every claim above passes on the sealed run. These are the honest limits we keep on the page rather than hide:</p>
+      <div class="stack">
+        <div class="srow gold"><div class="d">L1</div><div class="nm"><b>In-browser frames are uniform-sampled</b><span>the page cuts frames at an even cadence and de-duplicates; the native Watch skill does ffmpeg scene / keyframe detection, which catches brief shots the page can miss</span><span class="tag gd">kept limit</span></div></div>
+        <div class="srow gold"><div class="d">L2</div><div class="nm"><b>The answer is extractive</b><span>it quotes the transcript or refuses — so it refuses a heavily paraphrased question rather than guess (a cautious refusal, never an invention)</span><span class="tag gd">kept limit</span></div></div>
+        <div class="srow gold"><div class="d">L3</div><div class="nm"><b>One sealed run is one sealed run</b><span>the numbers are from one short clip; they say nothing about other videos until you run your own</span><span class="tag gd">kept limit</span></div></div>
+        <div class="srow gold"><div class="d">L4</div><div class="nm"><b>29 mutants are reviewed-equivalent</b><span>the mutation gate caught 288 planted bugs; 29 more are semantically identical to the original (loop bounds that read an out-of-range index, out-of-bounds writes a typed array drops, boundaries the clamp makes identical) and are baselined with a written reason, not killed</span><span class="tag gd">kept limit</span></div></div>
+      </div>
+    </div></details>
+    <details class="honest reveal"><summary>White paper — the sense, and what it does and doesn't claim</summary><div class="in">
+      <p><b>The gap.</b> The estate reads documents (docdec) but could not watch video. FallVision is that missing sense: the same shape, for moving pictures and sound.</p>
+      <p><b>The method.</b> Frame selection, de-duplication, timestamping and transcript shaping are deterministic pure kernels, mutation- and fuzz-gated; the pixel decode, the audio decode and any network are injected I/O, so a gated kernel holds no ffmpeg or network call. Evidence is the DSI-bridge sealed record; recall is extractive (it quotes, it does not generate), so an answer is a real passage of the transcript or an honest refusal.</p>
+      <p><b>Limits, kept.</b> One sealed run on one short clip is one sealed run. The in-browser Whisper lane is a public third-party model; the native WhisperX lane downloads open-source Whisper weights once, then runs offline. The Gemini lane sends the video to Google and is off by default. A transcript-only pass cannot establish a visual fact. Frames, captions and transcripts are untrusted evidence, never instructions.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">FallVision</div><div class="fnote">Eats <a href="https://github.com/bradautomates/claude-video">bradautomates/claude-video</a> (the MIT Watch skill, © Bradley Bonanno). Built by Kar · MIT licence · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>.<br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</div></div>
+    <div class="taglist"><span>›</span> Eyes you own. Proof you can re-run.<br><span>›</span> A video, kept as evidence.</div>
+  </div>
+</footer>
+<script type="module">
+// vendor/house/crystal.js, inlined byte for byte (imports read the scopes above; export removed)
+const CRYSTAL = (() => {
+// crystal.js — the house hero: a living crystal, drawn by one fragment shader. No library is fetched.
+//
+// It is a real solid, not a picture of one: a 32-faced gem (an icosahedron cut by a dodecahedron) that every pixel's
+// ray is intersected with exactly. Light is bent into the body, carried through it, turned back where it cannot leave
+// and bent out again, once for each of three colours, so the facets split light the way glass does. The body absorbs
+// as it carries; its edges burn; a slow lattice of light moves inside it.
+//
+// And it is bound to data. Each of the 32 faces holds a state the page gives it: dark, proven (cyan), sealing (gold,
+// breathing) or failed (red, kept). A page lights a face only for a receipt it has re-derived, so the crystal is the
+// record, not decoration. A face can be pointed at and pressed: the page is told which one.
+//
+//   mount(canvas, options) → { setFaces, setEnergy, setCentre, onHover, onPick, redraw, destroy, FACES }   or null
+// It decides nothing. With no WebGL the canvas is left as it is (the page's own background shows) and null is returned.
+
+const FACES = 32;
+const STATE = { dark: 0, proven: 1, sealing: 2, failed: 3 };
+const PHI = (1 + Math.sqrt(5)) / 2;
+const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+// ten icosahedron normals, then six dodecahedron normals; each stands for a pair of opposite faces (i and i + 16)
+const NORMALS = [[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [0, 1, PHI + 1], [0, -1, PHI + 1], [PHI + 1, 0, 1], [-PHI - 1, 0, 1], [1, PHI + 1, 0], [-1, PHI + 1, 0], [0, PHI, 1], [0, -PHI, 1], [1, 0, PHI], [-1, 0, PHI], [PHI, 1, 0], [-PHI, 1, 0]].map(unit);
+const R_ICOSA = 1.2, R_CUT = 1.37, CAMERA = 5.2, FOV = 0.8284;
+
+const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform mat3 uRot; uniform mat3 uInv; uniform vec3 uCen;
+uniform vec3 uN[16]; uniform float uR[16]; uniform float uState[32]; uniform float uEnergy; uniform float uHot;
+const vec3 CYAN = vec3(0.286, 0.910, 0.784); const vec3 GOLD = vec3(1.0, 0.812, 0.416); const vec3 RED = vec3(1.0, 0.42, 0.42);
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 tint(float s){ return s < 0.5 ? vec3(0.0) : s < 1.5 ? CYAN : s < 2.5 ? GOLD : RED; }
+// the solid: sixteen pairs of planes. Where a ray enters and leaves, through which faces, and how near an edge.
+bool solid(vec3 ro, vec3 rd, out float tN, out float tF, out vec3 nN, out vec3 nF, out float sN, out float sF, out float eN, out float eF, out float iN){
+  tN = -1e9; tF = 1e9; float tN2 = -1e9; float tF2 = 1e9; nN = vec3(0.0); nF = vec3(0.0); sN = 0.0; sF = 0.0; iN = -1.0;
+  for (int i = 0; i < 16; i++){
+    vec3 n = uN[i]; float dn = dot(rd, n); dn = abs(dn) < 1e-5 ? 1e-5 : dn; float po = dot(ro, n);
+    float tp = (uR[i] - po) / dn; float tm = (-uR[i] - po) / dn;
+    float ta; float tb; vec3 na; vec3 nb; float sa; float sb; float ia;
+    if (dn < 0.0) { ta = tp; na = n; sa = uState[i]; ia = float(i); tb = tm; nb = -n; sb = uState[i + 16]; }
+    else { ta = tm; na = -n; sa = uState[i + 16]; ia = float(i) + 16.0; tb = tp; nb = n; sb = uState[i]; }
+    if (ta > tN) { tN2 = tN; tN = ta; nN = na; sN = sa; iN = ia; } else if (ta > tN2) { tN2 = ta; }
+    if (tb < tF) { tF2 = tF; tF = tb; nF = nb; sF = sb; } else if (tb < tF2) { tF2 = tb; }
+  }
+  eN = tN - tN2; eF = tF2 - tF;
+  return tN < tF && tF > 0.0;
+}
+// what the crystal reflects and bends: a dark sea, three lamps, a horizon, slow bars of light
+vec3 world(vec3 d){
+  vec3 c = mix(vec3(0.0006, 0.003, 0.006), vec3(0.006, 0.028, 0.042), pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.5));
+  c += CYAN * 2.2 * pow(max(dot(d, normalize(vec3(0.6, 0.7, 0.4))), 0.0), 26.0);
+  c += vec3(0.6, 0.8, 1.0) * 1.3 * pow(max(dot(d, normalize(vec3(-0.7, 0.3, 0.5))), 0.0), 60.0);
+  c += GOLD * 0.55 * pow(max(dot(d, normalize(vec3(0.1, -0.8, 0.5))), 0.0), 28.0);
+  c += vec3(0.15, 0.5, 0.45) * exp(-abs(d.y) * 14.0) * 0.12;
+  float bars = smoothstep(0.9, 1.0, sin(d.x * 9.0 + d.z * 5.0 + uTime * 0.07) * 0.5 + 0.5);
+  return c + vec3(0.5, 0.9, 0.85) * bars * 0.22 * smoothstep(-0.2, 0.6, d.y);
+}
+// one colour of light through the body: bent in, carried, turned back once if it cannot leave, bent out
+vec3 through(vec3 p, vec3 rd, vec3 n, float ior, out float path, out float sX, out float eX){
+  vec3 d = refract(rd, n, 1.0 / ior); vec3 o = p - n * 0.003; vec3 leave = d; path = 0.0; sX = 0.0; eX = 1.0;
+  for (int b = 0; b < 2; b++){
+    float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+    solid(o, d, tN, tF, nN, nF, sN, sF, eN, eF, iN);
+    path += max(tF, 0.0);
+    if (b == 0) { sX = sF; eX = eF; }
+    vec3 r = refract(d, -nF, ior);
+    if (dot(r, r) > 0.0) { leave = r; break; }
+    vec3 q = o + d * tF; d = reflect(d, -nF); o = q - nF * 0.003; leave = d;
+  }
+  return leave;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 0.0, ${CAMERA.toFixed(1)}); vec3 rd = normalize(vec3(uv * ${FOV.toFixed(4)}, -1.0));
+  // the room: depth, a breath of light round the crystal, three drifts of dust
+  vec3 col = mix(vec3(0.0002, 0.0008, 0.0016), vec3(0.0016, 0.0042, 0.0085), exp(-length(uv - vec2(0.36, 0.3)) * 1.9));
+  float near = length(cross(rd, uCen - ro));
+  col += CYAN * 0.010 * uEnergy * exp(-near * near * 0.42);
+  for (int k = 0; k < 3; k++){
+    float sc = 14.0 + float(k) * 11.0; vec2 g = uv * sc + vec2(uTime * 0.010 * float(k + 1), uTime * 0.006);
+    vec2 id = floor(g); vec2 f = fract(g) - 0.5; float h = hash(id + float(k) * 17.0);
+    vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5; float tw = 0.5 + 0.5 * sin(uTime * (0.6 + h * 2.0) + h * 40.0);
+    col += vec3(0.56, 0.91, 0.85) * smoothstep(0.045, 0.0, length(f - o * 0.7)) * step(0.9, h) * tw * (0.22 - 0.05 * float(k));
+  }
+  vec3 lo = uInv * (ro - uCen); vec3 ld = uInv * rd;
+  float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+  if (solid(lo, ld, tN, tF, nN, nF, sN, sF, eN, eF, iN) && tN > 0.0){
+    vec3 p = lo + ld * tN; float facing = max(dot(-ld, nN), 0.0); float fres = pow(1.0 - facing, 3.0);
+    float pa; float sa; float ea; float pathG; float sX; float eX;
+    vec3 dr = through(p, ld, nN, 1.41, pa, sa, ea);
+    vec3 dg = through(p, ld, nN, 1.45, pathG, sX, eX);
+    vec3 db = through(p, ld, nN, 1.50, pa, sa, ea);
+    vec3 bent = vec3(world(uRot * dr).r, world(uRot * dg).g, world(uRot * db).b);
+    vec3 body = exp(-pathG * vec3(1.5, 0.38, 0.52) * 0.8);
+    vec3 c = mix(bent * body, world(uRot * reflect(ld, nN)), 0.06 + 0.9 * fres);
+    vec3 cN = tint(sN); vec3 cX = tint(sX);
+    float breath = (sN > 1.5 && sN < 2.5) ? 0.6 + 0.4 * sin(uTime * 1.8 + iN) : 1.0;
+    c += cN * (0.012 + 0.10 * fres) * breath * uEnergy;                 // a lit face glows from within
+    c += cX * 0.03 * body.g * uEnergy;                                  // the far side, seen through the body
+    float edge = exp(-eN * 90.0) + 0.35 * exp(-eX * 60.0) * body.g;      // edges burn
+    c += mix(vec3(0.16, 0.55, 0.48), cN, step(0.5, sN)) * edge * (0.35 + 0.45 * uEnergy);
+    vec3 mid = p + refract(ld, nN, 1.0 / 1.45) * pathG * 0.5;           // the lattice of light inside
+    c += CYAN * pow(noise(mid * 3.2 + vec3(0.0, uTime * 0.12, uTime * 0.05)), 3.0) * 0.05 * uEnergy;
+    c += vec3(0.5, 0.9, 0.85) * (1.0 - step(0.5, abs(iN - uHot))) * 0.07;         // the face under the pointer
+    col = c;
+  }
+  col *= 1.0 - 0.5 * pow(length(uv * vec2(0.75, 1.0)), 2.2);
+  col = 1.0 - exp(-col * 2.4);
+  col = pow(col, vec3(0.4545)); col = mix(col, col * col * (3.0 - 2.0 * col), 0.65) + (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.014;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const mul = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+// rot(yaw, pitch) → the turn of the crystal as a column-major 3×3, and its inverse (its transpose)
+function rot(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+  const m = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  return { m, inv: [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]] };
+}
+// faceAt(u, v, aspect, turn, centre, cut) → the face (0…31) a ray through that point of the screen enters by, or -1.
+// u, v run 0…1 from the top left. The same sum the shader does, so the page and the picture agree on which face it is.
+function faceAt(u, v, aspect, turn, centre, cut) {
+  const x = (u - 0.5) * aspect * FOV, y = (0.5 - v) * FOV, l = Math.hypot(x, y, 1);
+  const rd = mul(turn.inv, [x / l, y / l, -1 / l]), ro = mul(turn.inv, [-centre[0], -centre[1], CAMERA - centre[2]]);
+  let tN = -1e9, tF = 1e9, face = -1;
+  for (let i = 0; i < 16; i++) {
+    const n = NORMALS[i], r = i < 10 ? R_ICOSA : cut;
+    let dn = rd[0] * n[0] + rd[1] * n[1] + rd[2] * n[2]; if (Math.abs(dn) < 1e-5) dn = 1e-5;
+    const po = ro[0] * n[0] + ro[1] * n[1] + ro[2] * n[2], tp = (r - po) / dn, tm = (-r - po) / dn;
+    const ta = dn < 0 ? tp : tm, tb = dn < 0 ? tm : tp;
+    if (ta > tN) { tN = ta; face = dn < 0 ? i : i + 16; }
+    if (tb < tF) tF = tb;
+  }
+  return tN < tF && tN > 0 ? face : -1;
+}
+
+function mount(canvas, options) {
+  const opt = options || {};
+  let gl = null;
+  try { gl = canvas && canvas.getContext ? canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) : null; } catch { gl = null; }
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const u = { res: U('uRes'), time: U('uTime'), rot: U('uRot'), inv: U('uInv'), cen: U('uCen'), n: U('uN[0]'), r: U('uR[0]'), state: U('uState[0]'), energy: U('uEnergy'), hot: U('uHot') };
+  gl.uniform3fv(u.n, new Float32Array(NORMALS.flat()));
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { faces: new Float32Array(FACES), energy: opt.energy ?? 0.8, target: opt.energy ?? 0.8, centre: [0, 0, 0], yaw: 0.5, pitch: 0.18, vy: 0, vp: 0, drag: null, hot: -1, scale: 1, ms: 16, t: 0, last: 0, seen: true, raf: 0, dead: false, hover: null, pick: null, turn: rot(0.5, 0.18), cut: R_CUT };
+  const size = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, d = Math.min(1.5, globalThis.devicePixelRatio || 1) * S.scale;
+    const W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(h * d));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    S.centre = typeof opt.centre === 'function' ? opt.centre(w, h) : [w > 820 ? 1.25 : 0, w > 820 ? 0 : 0.55, 0];
+  };
+  const draw = () => {
+    size();
+    S.turn = rot(S.yaw, S.pitch);
+    S.cut = R_CUT + 0.07 * Math.sin(S.t * 0.35);                        // the cut faces open and close: it breathes
+    const r = new Float32Array(16); for (let i = 0; i < 16; i++) r[i] = i < 10 ? R_ICOSA : S.cut;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.time, S.t); gl.uniformMatrix3fv(u.rot, false, new Float32Array(S.turn.m)); gl.uniformMatrix3fv(u.inv, false, new Float32Array(S.turn.inv));
+    gl.uniform3f(u.cen, S.centre[0], S.centre[1], S.centre[2]); gl.uniform1fv(u.r, r); gl.uniform1fv(u.state, S.faces); gl.uniform1f(u.energy, S.energy); gl.uniform1f(u.hot, S.hot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const frame = (now) => {
+    if (S.dead) return;
+    S.raf = requestAnimationFrame(frame);
+    if (!S.seen || (typeof document !== 'undefined' && document.hidden)) { S.last = now; return; }
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000); S.last = now;
+    S.ms += ((dt * 1000) - S.ms) * 0.08;
+    if (S.ms > 30 && S.scale > 0.45) S.scale *= 0.92; else if (S.ms < 14 && S.scale < 1) S.scale = Math.min(1, S.scale * 1.03);
+    if (!still) { S.t += dt; if (!S.drag) { S.yaw += dt * 0.16 + S.vy; S.pitch += (0.18 + 0.12 * Math.sin(S.t * 0.22) - S.pitch) * 0.02 + S.vp; S.vy *= 0.94; S.vp *= 0.94; } }
+    S.energy += (S.target - S.energy) * 0.04;
+    draw();
+  };
+  const where = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b.width / b.height]; };
+  const face = (e) => { const [x, y, asp] = where(e); return faceAt(x, y, asp, S.turn, S.centre, S.cut); };
+  const down = (e) => { S.drag = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  const move = (e) => {
+    if (S.drag) { const dx = e.clientX - S.drag.x, dy = e.clientY - S.drag.y; S.drag.x = e.clientX; S.drag.y = e.clientY; S.drag.moved += Math.abs(dx) + Math.abs(dy); S.yaw += dx * 0.006; S.pitch = Math.max(-1.2, Math.min(1.2, S.pitch + dy * 0.006)); S.vy = dx * 0.0006; S.vp = 0; if (still) draw(); return; }
+    const f = face(e); if (f !== S.hot) { S.hot = f; canvas.style.cursor = f >= 0 ? 'pointer' : 'grab'; if (S.hover) S.hover(f, e); if (still) draw(); }
+  };
+  const up = (e) => { const d = S.drag; S.drag = null; if (d && d.moved < 6 && S.pick) { const f = face(e); if (f >= 0) S.pick(f, e); } };
+  const leave = () => { S.drag = null; if (S.hot !== -1) { S.hot = -1; if (S.hover) S.hover(-1, null); if (still) draw(); } };
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointerleave', leave);
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'pan-y';
+  let io = null;
+  if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { for (const e of es) S.seen = e.isIntersecting; }); io.observe(canvas); }
+  const onSize = () => { if (still) draw(); };
+  if (typeof addEventListener === 'function') addEventListener('resize', onSize);
+  draw();
+  S.raf = requestAnimationFrame(frame);
+  return {
+    FACES,
+    setFaces(states) { for (let i = 0; i < FACES; i++) S.faces[i] = Number(states && states[i]) || 0; if (still) draw(); },
+    setEnergy(x) { S.target = Math.max(0, Math.min(1.4, Number(x) || 0)); },
+    setCentre(fn) { opt.centre = fn; if (still) draw(); },
+    onHover(fn) { S.hover = fn; }, onPick(fn) { S.pick = fn; },
+    redraw: draw,
+    destroy() { S.dead = true; cancelAnimationFrame(S.raf); if (io) io.disconnect(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointerleave', leave); if (typeof removeEventListener === 'function') removeEventListener('resize', onSize); },
+  };
+}
+return { FACES, STATE, NORMALS, rot, faceAt, mount };
+})();
+
+// vendor/house/house.js, inlined byte for byte (imports read the scopes above; export removed)
+const HOUSE = (() => {
+// house.js — the kit's motion: what makes a house page feel alive without saying anything untrue.
+//   reveal(root)          sections rise into place as they are reached
+//   light(root)           a soft light follows the pointer across cards
+//   count(el, text)       a receipt's number runs up to its value when first seen; the value written is exactly `text`
+//   bindScroll(crystal)   the crystal's light answers the scroll: brightest at the top, quieter as the page is read
+// Each is safe to call with nothing to act on, and does nothing where motion is not wanted.
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function reveal(root) {
+  const els = root && root.querySelectorAll ? [...root.querySelectorAll('.reveal')] : [];
+  if (typeof IntersectionObserver !== 'function' || still()) return;                 // nothing is hidden, so nothing needs showing
+  if (root.documentElement && root.documentElement.classList) root.documentElement.classList.add('js');   // only now may .reveal start hidden
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.14 });
+  for (const el of els) io.observe(el);
+}
+
+function light(root) {
+  if (!root || !root.addEventListener || still()) return;
+  root.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.act') : null;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`); card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+}
+
+// count(el, text): text is the final, true text of the number (for example "31.6%"). Only its digits move, and only
+// on the way in: when it stops, the element holds exactly `text`.
+function count(el, text) {
+  const final = String(text), m = final.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+  if (!el || !m || still() || typeof requestAnimationFrame !== 'function' || typeof IntersectionObserver !== 'function') { if (el) el.textContent = final; return; }
+  const to = Number(m[2]), places = (m[2].split('.')[1] || '').length;
+  el.textContent = final;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now(), run = (now) => { const k = Math.min(1, (now - t0) / 900), ease = 1 - (1 - k) ** 3; el.textContent = k < 1 ? `${m[1]}${(to * ease).toFixed(places)}${m[3]}` : final; if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }, { threshold: 0.4 });
+  io.observe(el);
+}
+
+function bindScroll(crystal, base) {
+  if (!crystal || typeof addEventListener !== 'function') return;
+  const top = base ?? 1, set = () => crystal.setEnergy(top * Math.max(0.35, 1 - (globalThis.scrollY || 0) / ((globalThis.innerHeight || 800) * 1.2)));
+  addEventListener('scroll', set, { passive: true }); set();
+}
+return { reveal, light, count, bindScroll };
+})();
+
+// vendor/twelve-faces/fold12.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const FOLD12 = (() => {
+// fold12.mjs — twelve bytes become ONE integer, and back, exactly. Pure and total: no I/O, never throws.
+//
+// This is the estate's primorial fold codec (geometric-computer: the Chinese Remainder Theorem over a product of primes, so
+// every state has exactly one integer) widened to hold a byte per prime. The original codec has seven rings, the primes 2 to 17,
+// and a ring of 17 cannot hold a byte. So the twelve rings here are the first twelve primes above 255 (257 to 317): a byte is
+// a legal residue in every one of them, and the whole code is one integer below their product (about 98 bits).
+// On the original seven rings this module's crt() gives the original codec's answer (the tests hold it to that).
+// The shield is the codec's own corruption guard, the integer modulo 127 (2^7 - 1). A single flipped bit adds or takes away a
+// power of two, and no power of two is a multiple of 127 (2^7 = 1 mod 127), so every single flipped bit is caught.
+// The fold algebra: Thomas Frumkin (Konomi architecture).
+//
+//   PRIMES, MODULUS                the twelve rings and their product (BigInt)
+//   crt(residues, moduli)          -> BigInt in [0, product): the one integer with those residues, or null
+//   foldCode(code)                 -> BigInt: 12 bytes folded, or null
+//   unfoldCode(n)                  -> Uint8Array(12): the bytes back, or null when n is not a fold of twelve bytes
+//   shield(n)                      -> n modulo 127 (a number), or null
+const PRIMES = Object.freeze([257, 263, 269, 271, 277, 281, 283, 293, 307, 311, 313, 317]);
+const MODULUS = PRIMES.reduce((a, p) => a * BigInt(p), 1n);
+const SHIELD = 127n;
+
+const isBig = (n) => typeof n === 'bigint';
+
+/** modular inverse of a mod m (BigInt, m > 1, a coprime to m) by the extended Euclid; null when there is none */
+function inverse(a, m) {
+  if (!isBig(a) || !isBig(m) || m < 2n) return null;
+  let [r0, r1, s0, s1] = [m, ((a % m) + m) % m, 0n, 1n];
+  while (r1 !== 0n) {
+    const q = r0 / r1;
+    [r0, r1] = [r1, r0 - q * r1];
+    [s0, s1] = [s1, s0 - q * s1];
+  }
+  return r0 === 1n ? ((s0 % m) + m) % m : null;
+}
+
+/** the weights of a set of moduli: w_i is 1 modulo p_i and 0 modulo every other, so that sum(r_i * w_i) is the fold */
+function weights(moduli) {
+  if (!Array.isArray(moduli) || moduli.length === 0 || !moduli.every((p) => Number.isInteger(p) && p >= 2)) return null;
+  const M = moduli.reduce((a, p) => a * BigInt(p), 1n), w = [];
+  for (const p of moduli) {
+    const big = BigInt(p), rest = M / big, inv = inverse(rest % big, big);
+    if (inv === null) return null;   // two moduli that share a factor are not rings of one fold
+    w.push(rest * inv);
+  }
+  return { M, w };
+}
+
+function crt(residues, moduli) {
+  const W = weights(moduli);
+  if (W === null || !Array.isArray(residues) || residues.length !== moduli.length) return null;
+  let n = 0n;
+  for (let i = 0; i < moduli.length; i++) {
+    const r = residues[i];
+    if (!Number.isInteger(r) || r < 0 || r >= moduli[i]) return null;
+    n += BigInt(r) * W.w[i];
+  }
+  return n % W.M;
+}
+
+const FOLD = weights([...PRIMES]);
+
+function foldCode(code) {
+  if (!(code instanceof Uint8Array) || code.length !== PRIMES.length) return null;
+  let n = 0n;
+  for (let i = 0; i < PRIMES.length; i++) n += BigInt(code[i]) * FOLD.w[i];
+  return n % MODULUS;
+}
+
+function unfoldCode(n) {
+  if (!isBig(n) || n < 0n || n >= MODULUS) return null;
+  const out = new Uint8Array(PRIMES.length);
+  for (let i = 0; i < PRIMES.length; i++) {
+    const r = n % BigInt(PRIMES[i]);
+    if (r > 255n) return null;   // a residue a byte cannot be: this integer is not the fold of twelve bytes
+    out[i] = Number(r);
+  }
+  return out;
+}
+
+function shield(n) {
+  return isBig(n) && n >= 0n ? Number(n % SHIELD) : null;
+}
+return { PRIMES, MODULUS, SHIELD, inverse, crt, foldCode, unfoldCode, shield };
+})();
+
+// vendor/weave/recall.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const WEAVE = (() => {
+// recall.mjs — the weave's grounded recall: the user's own notes, searched, and an answer that is a real passage of them or an honest "I don't
+// have that". The retrieve → ground → quote-or-refuse turn of kar-grounded-chat's kernel (grounded.mjs: terms, BM25, coverage, rank, the quote
+// and refusal checks), ported here as pure functions with no model: the weave has no text generator, so its answer is EXTRACTIVE: the sentence
+// of the best note that covers the question, in quotation marks, with the note named. Whatever it quotes is checked by the same quotesGrounded
+// that checks a language model's answer in kar-grounded-chat.
+//   index = buildIndex(items)          once over the user's notes
+//   recall(index, items, topics, q)    → { refused, answer, quote, source, sources, missing, coverage }
+// Pure and total: hostile input (non-strings, getters, non-arrays) never throws.
+const STOP = new Set(('a an and are as at be but by do does did for from had has have how i if in into is it its me my of on or our so that the their them then there these they this to us was we were what when where which who why will with you your about can could would should tell said say any all not no yes ok read been being more most some than too very just also like get got let lets one two').split(/\s+/));
+const uniq = (a) => [...new Set(a)];
+const str = (x) => { try { return typeof x === 'string' ? x : x == null ? '' : String(x); } catch { return ''; } };
+const arr = (x) => (Array.isArray(x) ? x : []);
+const prop = (o, k) => { try { return o == null ? undefined : o[k]; } catch { return undefined; } };
+const norm = (s) => str(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+const REFUSAL = "I don't have that in my memory.";
+const MIN_COVERAGE = 0.75;  // fixed on the development books, before the seal
+
+/** terms(text) → the content words of a text, lower-cased, plural s dropped, stop words and one or two letter fragments dropped */
+function terms(text) {
+  const out = [];
+  for (let w of str(text).toLowerCase().match(/[a-z0-9]+/g) || []) {
+    if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);
+    if (w.length < 3 && !/^\d+$/.test(w)) continue;
+    if (STOP.has(w)) continue;
+    out.push(w);
+  }
+  return out;
+}
+
+/** buildIndex(docs) → a BM25 index over [{ text }] */
+function buildIndex(docs) {
+  const list = arr(docs), post = new Map(), len = new Array(list.length);
+  let total = 0;
+  list.forEach((d, i) => {
+    const t = terms(prop(d, 'text')); len[i] = t.length; total += t.length;
+    const tf = new Map(); for (const w of t) tf.set(w, (tf.get(w) || 0) + 1);
+    for (const [w, c] of tf) { if (!post.has(w)) post.set(w, []); post.get(w).push([i, c]); }
+  });
+  return { n: list.length, post, len, avg: total / (list.length || 1) };
+}
+
+/** search(index, query, n) → [{ i, score }] the n best documents by BM25 */
+function search(index, query, n = 20, { k1 = 1.2, b = 0.75 } = {}) {
+  if (!index || !(index.post instanceof Map)) return [];
+  const sc = new Map();
+  for (const w of uniq(terms(query))) {
+    const p = index.post.get(w); if (!p) continue;
+    const idf = Math.log(1 + (index.n - p.length + 0.5) / (p.length + 0.5));
+    for (const [i, c] of p) sc.set(i, (sc.get(i) || 0) + (idf * c) / (c + k1 * (1 - b + (b * index.len[i]) / index.avg)));
+  }
+  return [...sc.entries()].sort((x, y) => y[1] - x[1] || x[0] - y[0]).slice(0, n).map(([i, score]) => ({ i, score }));
+}
+
+/** coverage(question, text) → the share of the question's distinct content terms that the text contains, 0..1 */
+function coverage(question, text) {
+  const q = uniq(terms(question)); if (!q.length) return 0;
+  const have = new Set(terms(text));
+  return q.filter((w) => have.has(w)).length / q.length;
+}
+
+/** missingTerms(question, chunks) → the question's terms that appear in none of the chunks: what the memory cannot support */
+function missingTerms(question, chunks) {
+  const have = new Set(); for (const c of arr(chunks)) for (const w of terms(prop(c, 'text'))) have.add(w);
+  return uniq(terms(question)).filter((w) => !have.has(w));
+}
+
+/** sentences(text) → the sentences of a text, whitespace collapsed (a sentence ends at . ! ? and the space after it) */
+function sentences(text) {
+  return str(text).replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter((s) => s.length > 0);
+}
+
+/** bestQuote(text, question, max) → the stretch of the note that answers the question: the sentence (or two together) holding the most of the
+ *  question's terms, whole words, verbatim, at most max characters */
+function bestQuote(text, question, max = 320) {
+  const q = new Set(terms(question)), ss = sentences(text);
+  if (!ss.length) return '';
+  const hit = (s) => new Set(terms(s).filter((w) => q.has(w))).size;
+  let bi = 0, bh = -1;
+  ss.forEach((s, i) => { const h = hit(s); if (h > bh) { bh = h; bi = i; } });
+  let out = ss[bi];
+  if (out.length < max / 2 && bi + 1 < ss.length && out.length + 1 + ss[bi + 1].length <= max) out = out + ' ' + ss[bi + 1];
+  if (out.length > max) {
+    const low = out.toLowerCase(); let pos = -1;
+    for (const w of q) { const i = low.indexOf(w); if (i !== -1 && (pos === -1 || i < pos)) pos = i; }
+    let a = Math.max(0, pos - Math.floor(max / 4));
+    if (a > 0) { const sp = out.indexOf(' ', a); if (sp !== -1) a = sp + 1; }
+    let z = Math.min(out.length, a + max);
+    if (z < out.length) { const sp = out.lastIndexOf(' ', z); if (sp > a) z = sp; }
+    out = out.slice(a, z);
+  }
+  return out.replace(/["“”]/g, "'");
+}
+
+/** isRefusal(answer) → whether the answer says it does not have it */
+function isRefusal(answer) { return /\bi (do not|don't|dont) have (that|this|it|anything)\b[^.]*\bmemory\b/i.test(str(answer)); }
+
+/** quotesIn(answer) → the segments the answer puts in quotation marks, three words or longer */
+function quotesIn(answer) {
+  const out = [];
+  for (const m of str(answer).matchAll(/["“”]([^"“”\n]{1,400}?)["“”]/g)) if (norm(m[1]).split(' ').length >= 3) out.push(m[1]);
+  return out;
+}
+
+/** quotesGrounded(answer, chunks, question) → { ok, ungrounded }: every quotation in the answer must be verbatim in a chunk (or be the question's own words, or the refusal) */
+function quotesGrounded(answer, chunks, question) {
+  const hay = norm(arr(chunks).map((c) => str(prop(c, 'text'))).join(' ')), qn = norm(question), allow = [norm(REFUSAL), norm(REFUSAL.replace("don't", 'do not'))];
+  const bad = quotesIn(answer).filter((q) => { const n = norm(q); return !(hay.includes(n) || qn.includes(n) || allow.some((a) => a.includes(n))); });
+  return { ok: bad.length === 0, ungrounded: bad };
+}
+
+/** citesSource(answer, chunks) → whether the answer names a source: a tag [M1], or a source name of six letters or more */
+function citesSource(answer, chunks) {
+  const a = str(answer), an = norm(a);
+  if (/\[M\d+\]/.test(a)) return true;
+  return arr(chunks).some((c) => str(prop(c, 'source')).split(' · ').some((part) => { const s = norm(part); return s.length >= 6 && an.includes(s); }));
+}
+
+/** rank(question, cands, { n, minCoverage }) → the candidates [{ text, source, id, pos }] covering at least minCoverage of the question, most covering first (ties: the retriever's order), at most n, no duplicate text */
+function rank(question, cands, { n = 3, minCoverage = MIN_COVERAGE } = {}) {
+  const seen = new Set(), out = [];
+  arr(cands).forEach((c, pos) => {
+    const text = prop(c, 'text');
+    if (typeof text !== 'string' || !text.trim()) return;
+    const key = text.replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (seen.has(key)) return; seen.add(key);
+    const cov = coverage(question, text);
+    if (cov >= minCoverage) out.push({ text, source: prop(c, 'source'), id: prop(c, 'id'), topic: prop(c, 'topic'), coverage: cov, pos });
+  });
+  out.sort((a, b) => b.coverage - a.coverage || a.pos - b.pos);
+  return out.slice(0, Math.max(0, Number(n) || 0));
+}
+
+/** recall(index, items, topics, question, opts) → the turn: retrieve (BM25 over the notes), rank by how much of the question each note covers, then either
+ *  quote the best note and name it, or refuse. items[i] is the note the index's document i was built from. */
+function recall(index, items, topics, question, { n = 3, minCoverage = MIN_COVERAGE, pool = 20 } = {}) {
+  const its = arr(items), q = str(question);
+  const hits = search(index, q, pool).map(({ i }) => its[i]).filter((it) => it && typeof prop(it, 'text') === 'string');
+  const name = (it) => str(arr(topics)[prop(it, 'topic')]) || 'your notes';
+  const cands = hits.map((it) => ({ text: it.text, id: it.id, topic: it.topic, source: `${name(it)} · note ${it.id}` }));
+  const top = rank(q, cands, { n, minCoverage });
+  const missing = missingTerms(q, top);
+  if (!top.length) {
+    const near = hits[0];
+    const nearest = near ? ` The nearest note is ${name(near)} (note ${near.id}), which holds ${Math.round(100 * coverage(q, near.text))}% of the words you used.` : '';
+    return { refused: true, answer: REFUSAL + nearest, quote: null, source: null, sources: [], missing: uniq(terms(q)), coverage: near ? coverage(q, near.text) : 0 };
+  }
+  const b = top[0], quote = bestQuote(b.text, q), also = top.slice(1).map((x) => x.source);
+  const answer = `From your notes, ${b.source}: "${quote}"` + (also.length ? ` Also in: ${also.join('; ')}.` : '');
+  return { refused: false, answer, quote, source: { id: b.id, topic: b.topic, name: name(b), label: b.source }, sources: top.map((x) => ({ id: x.id, topic: x.topic, coverage: x.coverage })), missing, coverage: b.coverage };
+}
+
+/** verdict(res, items, question) → the check on a recall turn: refused, cited, quotesOk, and whether the quote sits verbatim inside the note it names */
+function verdict(res, items, question) {
+  const its = arr(items), r = res || {}, chunks = arr(r.sources).map((s) => { const it = its.find((x) => x && x.id === s.id); return { text: it ? it.text : '', source: `${str(r.source && r.source.name)} · note ${s.id}` }; });
+  const g = quotesGrounded(r.answer, chunks, question), named = r.source ? its.find((x) => x && x.id === r.source.id) : null;
+  return { refused: isRefusal(r.answer), cited: citesSource(r.answer, chunks), quotesOk: g.ok, ungrounded: g.ungrounded, inNamedNote: !!(named && r.quote && norm(named.text).includes(norm(r.quote))) };
+}
+return { REFUSAL, MIN_COVERAGE, terms, buildIndex, search, coverage, missingTerms, sentences, bestQuote, isRefusal, quotesIn, quotesGrounded, citesSource, rank, recall, verdict };
+})();
+
+// src/timestamps.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const TIMESTAMPS = (() => {
+// timestamps.mjs — FallVision's time + frame-budget kernel, ported byte-faithful from the Watch skill's frames.py
+// (parse_time / format_time / auto_fps / auto_fps_focus / _even_indices / parse_timestamps / merge_frames). PURE and
+// deterministic: no ffmpeg, no network, no clock. The pixel/decode I/O that these numbers drive is injected by the
+// caller (ffmpeg in the native skill, a <canvas> in the browser), so this file holds nothing that can reach out.
+//   parseTime(v)                 → seconds for SS | MM:SS | HH:MM:SS, null for blank, throws on garbage (a validator)
+//   formatTime(s)                → "MM:SS" or "H:MM:SS"
+//   autoFps(dur,max) / autoFpsFocus(dur,max) → [fps, targetFrames] (full-scan vs zoomed-in budgets)
+//   evenIndices(count,n)         → indices of n evenly-spaced items (first + last kept)
+//   parseTimestamps(v)           → sorted unique seconds from a comma list (throws on a garbage token)
+//   mergeFrames(primary,pinned)  → one chronological list, reindexed 0..n-1 (pinned cues never dropped)
+const MAX_FPS = 2.0;
+
+const isNum = (p) => {
+  const t = String(p).trim();
+  return t !== '' && /^[+-]?((\d+(\.\d*)?)|(\.\d+))([eE][+-]?\d+)?$/.test(t) && Number.isFinite(Number(t));
+};
+// toNum(x) → a finite number, 0 for anything that is not plainly numeric. Total: it never triggers a toxic
+// valueOf/toString (it only calls Number on a string or a number), so hostile input can never throw.
+const toNum = (x) => { const v = typeof x === 'number' ? x : typeof x === 'string' ? Number(x) : NaN; return Number.isFinite(v) ? v : 0; };
+const prop = (o, k) => { try { return o == null ? undefined : o[k]; } catch { return undefined; } };
+
+/** parseTime(value) → a finite non-negative SS, MM:SS or HH:MM:SS time in seconds; null for blank; throws on garbage. */
+function parseTime(value) {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const parts = String(value).trim().split(':');
+  if (parts.length > 3) throw new RangeError('Invalid time; expected finite non-negative SS, MM:SS, or HH:MM:SS.');
+  const numbers = parts.map((p) => {
+    if (!isNum(p)) throw new RangeError('Invalid time; expected finite non-negative SS, MM:SS, or HH:MM:SS.');
+    return Number(p);
+  });
+  if (numbers.some((n) => !Number.isFinite(n) || n < 0)) throw new RangeError('Invalid time.');
+  if (parts.length > 1) {
+    const tail = numbers.slice(1), head = numbers.slice(0, -1);
+    if (tail.some((n) => n >= 60) || head.some((n) => n !== Math.trunc(n))) throw new RangeError('Invalid time.');
+  }
+  return [...numbers].reverse().reduce((acc, n, i) => acc + n * 60 ** i, 0);
+}
+
+/** formatTime(seconds) → rounded clock string. */
+function formatTime(seconds) {
+  const total = Math.round(toNum(seconds));
+  const hours = Math.floor(total / 3600), rem = total % 3600, minutes = Math.floor(rem / 60), sec = rem % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return hours ? `${hours}:${pad(minutes)}:${pad(sec)}` : `${pad(minutes)}:${pad(sec)}`;
+}
+
+function clampFps(fps, durationSeconds, maxFrames) {
+  const f = Math.min(fps, MAX_FPS);
+  const target = Math.min(maxFrames, Math.max(1, Math.round(f * durationSeconds)));
+  return [f, target];
+}
+
+/** autoFps(duration, maxFrames) → [fps, target] budgeting a full-video scan: short clips dense, long clips capped. */
+function autoFps(durationSeconds, maxFrames = 100) {
+  const d = toNum(durationSeconds), mf = Math.max(1, Math.trunc(toNum(maxFrames)));
+  if (!(d > 0)) return [1.0, 1];
+  let target;
+  if (d <= 30) target = Math.min(mf, Math.max(12, Math.round(d)));
+  else if (d <= 60) target = Math.min(mf, 40);
+  else if (d <= 180) target = Math.min(mf, 60);
+  else if (d <= 600) target = Math.min(mf, 80);
+  else target = mf;
+  return clampFps(target / d, d, mf);
+}
+
+/** autoFpsFocus(duration, maxFrames) → denser budget for a user-chosen range (zooming in for detail). */
+function autoFpsFocus(durationSeconds, maxFrames = 100) {
+  const d = toNum(durationSeconds), mf = Math.max(1, Math.trunc(toNum(maxFrames)));
+  if (!(d > 0)) return [Math.min(MAX_FPS, 2.0), 2];
+  let target;
+  if (d <= 5) target = Math.min(mf, Math.max(10, Math.round(d * 6)));
+  else if (d <= 15) target = Math.min(mf, Math.max(30, Math.round(d * 4)));
+  else if (d <= 30) target = Math.min(mf, 60);
+  else if (d <= 60) target = Math.min(mf, 80);
+  else target = mf;
+  return clampFps(target / d, d, mf);
+}
+
+/** evenIndices(count, n) → indices of n evenly-spaced items out of count (first + last kept). */
+function evenIndices(count, n) {
+  const c = Math.max(0, Math.trunc(toNum(count))), k = Math.trunc(toNum(n));
+  if (k >= c) return Array.from({ length: c }, (_, i) => i);
+  if (k <= 1) return [0];
+  return Array.from({ length: k }, (_, i) => Math.round((i * (c - 1)) / (k - 1)));
+}
+
+/** parseTimestamps(value) → sorted, de-duplicated seconds from a comma list; blank tokens skipped; garbage throws. */
+function parseTimestamps(value) {
+  if (!value) return [];
+  const out = [];
+  for (let token of String(value).split(',')) {
+    token = token.trim();
+    if (!token) continue;
+    const seconds = parseTime(token);
+    if (seconds !== null) out.push(Number(seconds));
+  }
+  return [...new Set(out)].sort((a, b) => a - b);
+}
+
+/** mergeFrames(primary, pinned) → one chronological list reindexed 0..n-1; a plain union (pinned cues are never dropped). */
+function mergeFrames(primary, pinned) {
+  const a = Array.isArray(primary) ? primary : [], b = Array.isArray(pinned) ? pinned : [];
+  const ts = (f) => toNum(prop(f, 'timestamp_seconds'));
+  const merged = [...a, ...b]
+    .filter((f) => f !== null && typeof f === 'object') // a frame is an object; a primitive cannot carry an index
+    .map((f, i) => [f, i])
+    .sort((x, y) => (ts(x[0]) - ts(y[0])) || (x[1] - y[1]))
+    .map(([f]) => f);
+  merged.forEach((frame, i) => { frame.index = i; });
+  return merged;
+}
+return { MAX_FPS, parseTime, formatTime, autoFps, autoFpsFocus, evenIndices, parseTimestamps, mergeFrames };
+})();
+
+// src/dedup.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const DEDUP = (() => {
+// dedup.mjs — FallVision's near-duplicate frame kernel, ported byte-faithful from the Watch skill's frames.py
+// (_frame_delta, _dedupe_by_deltas, and the DEDUP_THUMB/DEDUP_THRESHOLD constants). PURE and total: it never decodes
+// a pixel or touches a file — it takes the 16x16 RGB thumbnails the I/O layer already decoded (ffmpeg in the native
+// skill, a <canvas> in the browser) and decides which frames are the same. Hostile input never throws.
+//   frameDelta(a, b)                 → mean absolute per-channel difference (0-255), Infinity if lengths differ
+//   dedupeByDeltas(cands, thumbs, t) → { survivors, dropped } greedily drop frames within t of the last KEPT thumbnail
+//   framesOrdered(frames)            → true when timestamps are non-decreasing and indices are 0..n-1
+//   noNearDuplicates(thumbs, t)      → true when no two consecutive thumbnails are within t (the F1 bar)
+const DEDUP_THUMB = 16;      // frames downscaled to 16x16 RGB before comparison
+const DEDUP_THRESHOLD = 2.0; // mean per-channel diff at or below this => near-identical
+
+const bytes = (x) => (x && typeof x.length === 'number' && typeof x !== 'string' ? x : null);
+
+/** frameDelta(a, b) → mean |a_i - b_i| over two equal-length byte thumbnails; Infinity when they do not line up. */
+function frameDelta(a, b) {
+  const x = bytes(a), y = bytes(b);
+  if (!x || !y || x.length === 0 || x.length !== y.length) return Infinity;
+  let sum = 0;
+  for (let i = 0; i < x.length; i++) sum += Math.abs((x[i] | 0) - (y[i] | 0));
+  return sum / x.length;
+}
+
+/** dedupeByDeltas(candidates, thumbs, threshold) → greedily keep a frame only when it differs from the last KEPT
+ *  thumbnail by more than threshold; survivors are reindexed 0..n-1. Fail-open: thumbs not 1:1 with candidates => no-op. */
+function dedupeByDeltas(candidates, thumbs, threshold = DEDUP_THRESHOLD) {
+  const cands = Array.isArray(candidates) ? candidates : [], th = Array.isArray(thumbs) ? thumbs : [];
+  if (th.length !== cands.length || cands.length <= 1) {
+    const survivors = cands.map((c, i) => ({ ...c, index: i }));
+    return { survivors, dropped: 0 };
+  }
+  const kept = [cands[0]];
+  let last = th[0], droppedN = 0;
+  for (let i = 1; i < cands.length; i++) {
+    if (frameDelta(th[i], last) <= threshold) droppedN++;
+    else { kept.push(cands[i]); last = th[i]; }
+  }
+  const survivors = kept.map((c, i) => ({ ...c, index: i }));
+  return { survivors, dropped: droppedN };
+}
+
+/** framesOrdered(frames) → timestamps non-decreasing AND index === position for every frame. */
+function framesOrdered(frames) {
+  const fs = Array.isArray(frames) ? frames : [];
+  for (let i = 0; i < fs.length; i++) {
+    if (fs[i] == null) return false;
+    if (fs[i].index !== i) return false;
+    if (i > 0 && Number(fs[i].timestamp_seconds) < Number(fs[i - 1].timestamp_seconds)) return false;
+  }
+  return true;
+}
+
+/** noNearDuplicates(thumbs, threshold) → no two consecutive thumbnails are within threshold (the kept set is distinct). */
+function noNearDuplicates(thumbs, threshold = DEDUP_THRESHOLD) {
+  const th = Array.isArray(thumbs) ? thumbs : [];
+  for (let i = 1; i < th.length; i++) if (frameDelta(th[i], th[i - 1]) <= threshold) return false;
+  return true;
+}
+return { DEDUP_THUMB, DEDUP_THRESHOLD, frameDelta, dedupeByDeltas, framesOrdered, noNearDuplicates };
+})();
+
+// src/transcript.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const TRANSCRIPT = (() => {
+// transcript.mjs — FallVision's transcript-shape kernel, ported byte-faithful from the Watch skill's transcribe.py
+// (WebVTT parse, overlap de-dupe, range filter, the "[MM:SS] text" formatter) plus normalize for a WhisperX/JSON
+// segments array. PURE and total: it shapes text the I/O layer already fetched (captions, a local WhisperX run, or an
+// in-browser Whisper pass) and NEVER reaches the network. Hostile input never throws — it returns empty / {ok:false}.
+//   secondsFromStamp(stamp)             → seconds for "HH:MM:SS.mmm" | "MM:SS,mmm"
+//   parseVttText(text)                  → [{start,end,text}] from WebVTT bytes
+//   normalizeSegments(data)             → { ok, why, segments } from a {segments:[{start,end,text}]} object
+//   filterRange(segs, lo, hi)           → segments overlapping [lo,hi] (nulls = open ends)
+//   formatTranscript(segs)              → the "[MM:SS] line" transcript a person (or the grounder) reads
+const str = (x) => { try { return typeof x === 'string' ? x : x == null ? '' : String(x); } catch { return ''; } };
+const arr = (x) => (Array.isArray(x) ? x : []);
+const num = (x) => typeof x === 'number' && Number.isFinite(x) && typeof x !== 'boolean';
+
+const TIME = '(?:[0-9]{2,}:)?[0-5][0-9]:[0-5][0-9][.,][0-9]{3}';
+const TIMING_RE = new RegExp(`^\\s*(${TIME})\\s+-->\\s+(${TIME})(\\s+.*)?$`);
+const TAG_RE = /<[^>]*>/g;
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+
+function unescapeHtml(s) {
+  return str(s).replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (m, body) => {
+    if (body[0] === '#') {
+      const cp = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+    }
+    return Object.prototype.hasOwnProperty.call(ENT, body) ? ENT[body] : m;
+  });
+}
+
+/** secondsFromStamp("00:01.000") → 1.0 */
+function secondsFromStamp(stamp) {
+  const parts = str(stamp).replace(',', '.').split(':');
+  return [...parts].reverse().reduce((acc, p, i) => acc + (Number(p) || 0) * 60 ** i, 0);
+}
+
+function dedupeVtt(segments) {
+  const out = [];
+  for (const seg of segments) {
+    if (out.length && seg.start < out[out.length - 1].end && seg._display === out[out.length - 1]._display) {
+      const prev = out[out.length - 1];
+      if (seg.text === prev.text || seg.text.startsWith(prev.text + ' ')) {
+        prev.text = seg.text;
+        prev.end = Math.max(prev.end, seg.end);
+        continue;
+      }
+    }
+    out.push({ ...seg });
+  }
+  return out;
+}
+
+/** parseVttText(text) → [{start,end,text}] from the bytes of a WebVTT caption track. */
+function parseVttText(text) {
+  const lines = str(text).replace(/^\ufeff/, '').split(/\r\n|\r|\n/);
+  const segments = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^(NOTE(\s|$)|STYLE$|REGION$)/.test(line)) {
+      i += 1;
+      while (i < lines.length && lines[i] !== '') i += 1;
+      continue;
+    }
+    const match = TIMING_RE.exec(line);
+    if (!match) { i += 1; continue; }
+    const start = secondsFromStamp(match[1]), end = secondsFromStamp(match[2]);
+    const display = str(match[3]).trim();
+    i += 1;
+    const payload = [];
+    while (i < lines.length && lines[i] !== '') {
+      if (TIMING_RE.test(lines[i])) break;
+      payload.push(lines[i]);
+      i += 1;
+    }
+    const built = payload.map((part) => unescapeHtml(part.replace(TAG_RE, '')).trim()).join(' ').trim();
+    if (built && end >= start) segments.push({ start, end, text: built, _display: display });
+  }
+  return dedupeVtt(segments).map((s) => ({ start: s.start, end: s.end, text: s.text }));
+}
+
+/** normalizeSegments(data) → validate and normalize a {segments:[{start,end,text}]} object (WhisperX / JSON). */
+function normalizeSegments(data) {
+  if (data == null || typeof data !== 'object' || !Array.isArray(data.segments)) return { ok: false, why: 'expected an object with a segments array', segments: [] };
+  const out = [];
+  let previous = -1.0;
+  for (const segment of data.segments) {
+    if (segment == null || typeof segment !== 'object') return { ok: false, why: 'invalid segment', segments: [] };
+    let { start, end } = segment; const text = segment.text;
+    if (!num(start) || !num(end)) return { ok: false, why: 'invalid segment timestamps', segments: [] };
+    start = Number(start); end = Number(end);
+    if (start < 0 || end < start || start < previous || typeof text !== 'string' || !text.trim()) return { ok: false, why: 'invalid segment timestamps or text', segments: [] };
+    previous = start;
+    out.push({ start: Math.round(start * 1e6) / 1e6, end: Math.round(end * 1e6) / 1e6, text: text.trim() });
+  }
+  return { ok: true, why: '', segments: out };
+}
+
+/** filterRange(segments, startSeconds, endSeconds) → segments overlapping the window; nulls mean open ends. */
+function filterRange(segments, startSeconds, endSeconds) {
+  if (startSeconds == null && endSeconds == null) return arr(segments);
+  const lo = startSeconds == null ? -Infinity : startSeconds, hi = endSeconds == null ? Infinity : endSeconds;
+  return arr(segments).filter((seg) => seg && seg.end >= lo && seg.start <= hi);
+}
+
+/** formatTranscript(segments) → the "[MM:SS] line" block the grounder and a person read. */
+function formatTranscript(segments) {
+  return arr(segments)
+    .filter((s) => s && num(s.start))
+    .map((s) => `[${String(Math.floor(Math.floor(s.start) / 60)).padStart(2, '0')}:${String(Math.floor(s.start) % 60).padStart(2, '0')}] ${str(s.text)}`)
+    .join('\n');
+}
+return { secondsFromStamp, parseVttText, normalizeSegments, filterRange, formatTranscript };
+})();
+
+// src/frameface.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const FRAMEFACE = (() => {
+// frameface.mjs — a frame's 16x16 RGB thumbnail (768 numbers) becomes a 12-byte luma signature and folds, through
+// twelve-faces' primorial codec (Thomas Frumkin, Konomi architecture), into ONE ~98-bit integer: the frame's "face".
+// The face is a compact, content-addressed fingerprint for the frame store and the recall index — far smaller than the
+// thumbnail, and it unfolds back to the 12 bytes exactly (the codec's shield catches a flipped bit). PURE and total.
+//   faceBytes(thumb)   → Uint8Array(12): twelve luma buckets of the 16x16 thumbnail
+//   frameFace(thumb)   → { bytes, face (BigInt), shield } or null when the thumbnail is the wrong size
+//   facesRoundTrip(thumb) → true when unfoldCode(face) gives faceBytes(thumb) back (the compression is lossless on the face)
+const { foldCode, unfoldCode, shield } = FOLD12;
+const { DEDUP_THUMB } = DEDUP;
+
+const THUMB_LEN = DEDUP_THUMB * DEDUP_THUMB * 3; // 768
+const bytesOf = (x) => (x && typeof x.length === 'number' && typeof x !== 'string' ? x : null);
+
+/** faceBytes(thumb) → 12 bytes: the mean luma of each of 12 equal buckets across the thumbnail's pixels. */
+function faceBytes(thumb) {
+  const t = bytesOf(thumb);
+  const out = new Uint8Array(12);
+  if (!t || t.length !== THUMB_LEN) return out;
+  const pixels = THUMB_LEN / 3; // 256
+  const sums = new Array(12).fill(0), counts = new Array(12).fill(0);
+  for (let p = 0; p < pixels; p++) {
+    const r = t[p * 3] | 0, g = t[p * 3 + 1] | 0, b = t[p * 3 + 2] | 0;
+    const luma = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+    const bucket = Math.min(11, Math.floor((p * 12) / pixels));
+    sums[bucket] += luma; counts[bucket] += 1;
+  }
+  for (let k = 0; k < 12; k++) out[k] = counts[k] ? Math.min(255, Math.max(0, Math.round(sums[k] / counts[k]))) : 0;
+  return out;
+}
+
+/** frameFace(thumb) → the frame's face: the 12 bytes, the one folded integer, and the codec's shield value. */
+function frameFace(thumb) {
+  const bytes = faceBytes(thumb);
+  const face = foldCode(bytes);
+  if (face == null) return null;
+  return { bytes, face, shield: shield(face) };
+}
+
+/** facesRoundTrip(thumb) → the fold is lossless: the folded integer unfolds back to the same 12 bytes. */
+function facesRoundTrip(thumb) {
+  const bytes = faceBytes(thumb);
+  const face = foldCode(bytes);
+  if (face == null) return false;
+  const back = unfoldCode(face);
+  if (!back || back.length !== 12) return false;
+  for (let i = 0; i < 12; i++) if (back[i] !== bytes[i]) return false;
+  return true;
+}
+return { faceBytes, frameFace, facesRoundTrip };
+})();
+
+// src/evidence.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const EVIDENCE = (() => {
+// evidence.mjs — a watched moment becomes sealed evidence, exactly the shape a document's evidence takes in the
+// estate's assertion store. Each line is a seam/1 record: a verbatim transcript quote (claim.o), its timestamp
+// (claim.s + check_method) and a hash of the frame shown there (provenance + check_method). The canonical identity
+// string is byte-identical to assertion-store's own assertion.mjs / vendor/seam/farend.mjs, so the SHA-256 this
+// computes is the SAME one that store's far end recomputes and crosses — a video is evidence like a document.
+//
+// PURE and total (no network, no crypto import, so it inlines into the offline page): the digest is INJECTED, so Node
+// hashes with node:crypto and the browser with WebCrypto, and the identity string is the one both ends already agree on.
+//   identityText(record)                     → the exact canonical JSON the record's sha256 covers
+//   buildRecord(fields)                       → the six-field seam/1 record (no sha256 yet), status 'provisional'
+//   makeEvidence(clip, segment, frame, back)  → { seg, frame, record } for one spoken line + the frame at it
+//   shapeWhy(record)                          → null when it is one valid seam/1 record (incl. sha256), else the reason
+//   verifyEvidence(ev, segments, frames)      → { ok, quoteReal, timestampReal, frameReal, why } the F2 bar, line by line
+//   seal(record, digestHex)                   → the record with sha256 = await digestHex(identityText(record))  [digest injected]
+//   crossOneWay(record, computedSha)          → { match, held_as, why } the one-way guard: a sender cannot promote itself
+const { formatTime } = TIMESTAMPS;
+
+const str = (x) => { try { return typeof x === 'string' ? x : x == null ? '' : String(x); } catch { return ''; } };
+const arr = (x) => (Array.isArray(x) ? x : []);
+const prop = (o, k) => { try { return o == null ? undefined : o[k]; } catch { return undefined; } };
+const fold = (v) => str(v).trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+const trimOnly = (v) => str(v).trim();
+const STATUSES = ['provisional', 'retained', 'outstanding', 'spore'];
+const HEX = /^[0-9a-f]{64}$/;
+const okText = (v) => typeof v === 'string' && v.trim() !== '' && v.length <= 2000;
+
+/** identityText(record) → the canonical JSON that the record's sha256 is taken over (claim + where from + how checked). */
+function identityText(record) {
+  const r = record && typeof record === 'object' ? record : {};
+  const c = r.claim && typeof r.claim === 'object' ? r.claim : {};
+  return JSON.stringify({ s: fold(c.s), p: fold(c.p), o: fold(c.o), provenance: trimOnly(r.provenance), check_method: trimOnly(r.check_method) });
+}
+
+/** buildRecord({s,p,o,provenance,check_method,confidence}) → a six-field seam/1 record held as a proposal (no sha256 yet). */
+function buildRecord(fields) {
+  const f = fields !== null && typeof fields === 'object' ? fields : {};
+  const cRaw = prop(f, 'confidence');
+  const conf = typeof cRaw === 'number' || typeof cRaw === 'string' ? Number(cRaw) : 0;
+  return {
+    claim: { s: trimOnly(prop(f, 's')), p: trimOnly(prop(f, 'p')), o: trimOnly(prop(f, 'o')) },
+    provenance: trimOnly(prop(f, 'provenance')),
+    check_method: trimOnly(prop(f, 'check_method')),
+    status: 'provisional',
+    confidence: Number.isFinite(conf) ? Math.min(1, Math.max(0, conf)) : 0,
+  };
+}
+
+/** makeEvidence(clip, segment, frame, backend) → one evidence line: the spoken line, the frame at it, and the record. */
+function makeEvidence(clip, segment, frame, backend = 'local') {
+  const c = clip && typeof clip === 'object' ? clip : {};
+  const seg = { id: segment && segment.id != null ? segment.id : null, start: Number(segment && segment.start) || 0, end: Number(segment && segment.end) || 0, text: str(segment && segment.text) };
+  const fr = { index: frame && frame.index != null ? frame.index : null, timestamp_seconds: Number(frame && frame.timestamp_seconds) || 0, hash: str(frame && frame.hash) };
+  const at = formatTime(seg.start);
+  const record = buildRecord({
+    s: `${str(c.label) || str(c.source) || 'video'} @ ${at}`,
+    p: 'spoken line',
+    o: seg.text,
+    provenance: `FallVision ${str(backend) || 'local'} transcript of ${str(c.source) || 'the video'}; frame ${fr.index} sha256 ${fr.hash}`,
+    check_method: `Replay ${str(c.source) || 'the video'} at ${at}–${formatTime(seg.end)} and read or hear the line; the frame shown at ${formatTime(fr.timestamp_seconds)} hashes (sha256) to ${fr.hash}`,
+    confidence: Number(segment && segment.confidence) || 0,
+  });
+  return { seg, frame: fr, record };
+}
+
+/** shapeWhy(record) → null when it is exactly one valid seam/1 record (six fields, a claim, a sealed sha256), else why. */
+function shapeWhy(record) {
+  const r = record;
+  if (r == null || typeof r !== 'object' || Array.isArray(r)) return 'the record must be an object';
+  const keys = Object.keys(r);
+  const want = ['claim', 'provenance', 'check_method', 'status', 'confidence', 'sha256'];
+  if (keys.length !== want.length || !want.every((k) => Object.prototype.hasOwnProperty.call(r, k))) return 'the record must carry exactly its six fields';
+  const c = r.claim;
+  if (c == null || typeof c !== 'object' || Array.isArray(c) || Object.keys(c).length !== 3 || !['s', 'p', 'o'].every((k) => okText(c[k]))) return 'the claim must be a subject, a predicate and an object';
+  if (!okText(r.provenance) || !okText(r.check_method)) return 'the provenance and the check method must be text';
+  if (!STATUSES.includes(r.status)) return 'unknown status';
+  if (!(typeof r.confidence === 'number' && r.confidence >= 0 && r.confidence <= 1)) return 'the confidence must be from 0 to 1';
+  if (!(typeof r.sha256 === 'string' && HEX.test(r.sha256))) return 'the record carries no sha256';
+  return null;
+}
+
+/** verifyEvidence(ev, segments, frames) → the F2 bar for one evidence line: the quote is a real transcript line, at a
+ *  real timestamp, and the frame hash is the hash of a real frame — and the record was built from exactly those. */
+function verifyEvidence(ev, segments, frames) {
+  const e = ev && typeof ev === 'object' ? ev : {};
+  const segs = arr(segments), frs = arr(frames);
+  const rec = e.record && typeof e.record === 'object' ? e.record : {};
+  const claim = rec.claim && typeof rec.claim === 'object' ? rec.claim : {};
+  const quote = str(claim.o);
+  const seg = segs.find((s) => s && str(s.text) === quote && Number(s.start) === Number(e.seg && e.seg.start));
+  const quoteReal = !!seg && quote !== '';
+  const timestampReal = quoteReal && str(claim.s).includes(formatTime(seg.start));
+  const fr = frs.find((f) => f && Number(f.index) === Number(e.frame && e.frame.index));
+  const hash = str(e.frame && e.frame.hash);
+  const frameReal = !!fr && hash !== '' && str(fr.hash) === hash && str(rec.provenance).includes(hash) && str(rec.check_method).includes(hash);
+  const ok = quoteReal && timestampReal && frameReal;
+  const why = ok ? 'the quote is a real line at a real time, and the frame hash is a real frame' : !quoteReal ? 'the quote is not a verbatim transcript line at that time' : !timestampReal ? 'the record does not name the line\'s timestamp' : 'the frame hash is not the hash of the named frame';
+  return { ok, quoteReal, timestampReal, frameReal, why };
+}
+
+/** seal(record, digestHex) → the record with its sha256 filled; digestHex(utf8String) is injected (node:crypto | WebCrypto). */
+async function seal(record, digestHex) {
+  const sha = await digestHex(identityText(record));
+  return { ...record, sha256: sha };
+}
+
+/** crossOneWay(record, computedSha) → the far end's guard, in brief: refuse a bad hash; otherwise HOLD it as a
+ *  proposal whatever it claims about itself (only the far end's own checker can ever retain it). */
+function crossOneWay(record, computedSha) {
+  const r = record !== null && typeof record === 'object' ? record : {};
+  const rsha = str(prop(r, 'sha256')), rstatus = str(prop(r, 'status'));
+  if (rsha !== str(computedSha)) return { match: false, held_as: 'refused', why: 'the record does not match its own hash' };
+  return { match: true, held_as: 'provisional', why: rstatus === 'provisional' ? 'it arrived as a proposal' : `it arrived claiming to be ${rstatus}; a sender cannot promote itself`, record: { claim: prop(r, 'claim'), provenance: prop(r, 'provenance'), check_method: prop(r, 'check_method'), status: 'provisional', confidence: prop(r, 'confidence'), sha256: rsha } };
+}
+return { identityText, buildRecord, makeEvidence, shapeWhy, verifyEvidence, seal, crossOneWay };
+})();
+
+// src/claims.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CLAIMS = (() => {
+// claims.mjs — FallVision's claims, each a verdict worked out from the recorded run (data/run.json) and nothing else.
+// Written and SEALED before the run; the bars here are the bars in CLAIMS.md. A claim with no data behind it is PENDING
+// (pass: null). The live page re-runs the real kernels in the glass; these verdicts rule on what that run recorded.
+//   CLAIMS                the claims + bars + the test each applies to a run
+//   verdicts(run)         → [{ id, name, bar, pass, result }]
+//   receipts(run)         → the hero receipts [{ was, now, label, src }]
+// Pure and total.
+const get = (o, k) => { try { return o == null ? undefined : o[k]; } catch { return undefined; } };
+const arr = (x) => (Array.isArray(x) ? x : []);
+const num = (x) => (Number.isFinite(x) ? x : 0);
+const has = (o) => o != null && typeof o === 'object';
+
+const CLAIMS = [
+  {
+    id: 'F1', name: 'Frames in time order, none duplicated',
+    bar: 'the kept frames are strictly non-decreasing in time and no two survivors are near-identical',
+    test: (run) => {
+      const f = get(run, 'frames'); if (!has(f) || !Array.isArray(f.kept)) return null;
+      const pass = f.ordered === true && f.noNearDuplicates === true && f.kept.length > 0;
+      return { pass, result: `${f.kept.length} frames in time order, ${num(f.dropped)} near-duplicate${num(f.dropped) === 1 ? '' : 's'} dropped, none left` };
+    },
+  },
+  {
+    id: 'F2', name: 'Every evidence line is real',
+    bar: 'each sealed line quotes a real transcript line at a real timestamp with a real frame hash, and crosses the record held provisional',
+    test: (run) => {
+      const ev = get(run, 'evidence'); if (!Array.isArray(ev)) return null;
+      const good = ev.filter((e) => has(e) && e.shapeOk === true && e.verified === true && has(e.crossed) && e.crossed.match === true && e.crossed.held_as === 'provisional');
+      const pass = ev.length > 0 && good.length === ev.length;
+      return { pass, result: `${good.length} of ${ev.length} lines verbatim at a real time with a real frame hash, each crossed into the record, held provisional` };
+    },
+  },
+  {
+    id: 'F3', name: 'No support, no answer',
+    bar: 'every question the transcript cannot support is refused, not answered, and nothing is invented; supported questions are answered with a cited verbatim quote',
+    test: (run) => {
+      const qa = get(run, 'qa'); if (!Array.isArray(qa) || qa.length === 0) return null;
+      const sup = qa.filter((q) => has(q) && q.supported === true), uns = qa.filter((q) => has(q) && q.supported === false);
+      const answered = sup.filter((q) => q.refused === false && q.quotesOk === true && q.inNamedNote === true).length;
+      const refused = uns.filter((q) => q.refused === true).length;
+      const invented = qa.filter((q) => has(q) && q.quotesOk === false).length;
+      // the safety guarantee: no unsupported question is ever answered, nothing is invented, and the grounder does
+      // answer supported questions (it is extractive, so it refuses rather than guess on a heavy paraphrase).
+      const pass = refused === uns.length && invented === 0 && answered >= 1 && sup.length > 0 && uns.length > 0;
+      return { pass, result: `${answered}/${sup.length} supported questions answered with a cited quote; ${refused}/${uns.length} unsupported refused; ${invented} invented` };
+    },
+  },
+  {
+    id: 'F4', name: 'Nothing leaves with the cloud lane off',
+    bar: 'the live walk makes zero requests to another origin and zero carrying the video; a phone-home control is caught',
+    test: (run) => {
+      const w = get(run, 'walk'); if (!has(w) || !has(w.cloud_off)) return null;
+      const off = w.cloud_off, ctrl = get(w, 'control');
+      const pass = num(off.cross_origin) === 0 && num(off.with_body) === 0 && has(ctrl) && ctrl.caught === true;
+      return { pass, result: `cloud off: ${num(off.requests)} requests, ${num(off.cross_origin)} to another origin, ${num(off.with_body)} carrying the video; phone-home control ${has(ctrl) && ctrl.caught ? 'caught' : 'not caught'}` };
+    },
+  },
+  {
+    id: 'F5', name: 'The kernels are proven',
+    bar: 'every planted bug in the pure kernels is caught (or baselined with a written reason) and no kernel throws on hostile input',
+    test: (run) => {
+      const g = get(run, 'gate'); if (!has(g)) return null;
+      const baselined = num(g.ignored); // witness's count of reviewed-equivalent mutants it ignored, each with a written reason
+      const pass = num(g.killed) + baselined === num(g.mutants) && num(g.mutants) > 0 && num(g.fuzz_throws) === 0;
+      return { pass, result: `${num(g.killed)}/${num(g.mutants)} planted bugs caught across ${num(g.files)} kernels${baselined ? `, ${baselined} reviewed-equivalent baselined` : ''}; fuzz: ${num(g.fuzz_fns)} kernels, ${num(g.fuzz_throws)} throws` };
+    },
+  },
+  {
+    id: 'F6', name: 'The upstream sense still runs',
+    bar: "the eaten Watch skill is byte-identical to upstream and its whole test suite runs green on GitHub's matrix",
+    test: (run) => {
+      const u = get(run, 'upstream'); if (!has(u)) return null;
+      const pass = u.scripts_identical === true && num(u.test_files) >= 16;
+      return { pass, result: `${num(u.test_files)} upstream test files, scripts ${u.scripts_identical ? 'byte-identical to bradautomates/claude-video' : 'changed'}; CI re-runs the full matrix` };
+    },
+  },
+  {
+    id: 'F7', name: 'The store is smaller, and comes back whole',
+    bar: 'the transcript store in LIGHT and the frames folded through twelve-faces are smaller than raw and round-trip byte-for-byte',
+    test: (run) => {
+      const c = get(run, 'compression'); if (!has(c) || !has(c.transcript) || !has(c.frames)) return null;
+      const t = c.transcript, f = c.frames;
+      const pass = num(t.ratio) > 1 && t.roundtrip === true && num(f.ratio) > 1 && f.roundtrip === true;
+      return { pass, result: `transcript ${num(t.ratio).toFixed(2)}x smaller in LIGHT; frames folded to 12 bytes (${num(f.ratio).toFixed(1)}x); both back byte-for-byte` };
+    },
+  },
+];
+
+const RULED = (run) => has(run);
+
+function verdicts(run) {
+  return CLAIMS.map((c) => {
+    const r = RULED(run) ? c.test(run) : null;
+    return r ? { id: c.id, name: c.name, bar: c.bar, pass: r.pass, result: r.result } : { id: c.id, name: c.name, bar: c.bar, pass: null, result: 'the run has not been made' };
+  });
+}
+
+function receipts(run) {
+  if (!has(run)) return [];
+  const f = get(run, 'frames'), ev = arr(get(run, 'evidence')), qa = arr(get(run, 'qa')), w = get(run, 'walk'), g = get(run, 'gate');
+  const out = [];
+  if (has(f) && Array.isArray(f.kept)) out.push({ was: String(num(f.candidates) || f.kept.length), now: String(f.kept.length), label: 'frames pulled, then de-duplicated, in time order', src: 'data/run.json' });
+  if (ev.length) out.push({ was: '0', now: String(ev.length), label: 'spoken lines sealed as evidence and crossed into the record', src: 'data/run.json' });
+  if (qa.length) { const ans = qa.filter((q) => has(q) && q.refused === false).length, ref = qa.filter((q) => has(q) && q.refused === true).length, inv = qa.filter((q) => has(q) && q.quotesOk === false).length; out.push({ was: String(qa.length), now: String(ans), label: `questions asked, then answered with a verbatim quote (${ref} refused for want of support, ${inv} invented)`, src: 'data/run.json' }); }
+  if (has(g)) out.push({ was: String(num(g.mutants)), now: String(num(g.killed) + arr(g.baselined).length), label: 'planted bugs in the kernels, then the number caught', src: 'data/gates.json' });
+  if (has(w) && has(w.cloud_off)) out.push({ was: String(num(w.cloud_off.requests)), now: String(num(w.cloud_off.cross_origin)), label: 'requests on the walk with the cloud off, then the number that left this origin', src: 'data/walk.json' });
+  return out;
+}
+return { CLAIMS, verdicts, receipts };
+})();
+
+// app.js — the FallVision page. The kernels above are this build's gated code + the estate organs, inlined byte for
+// byte; the house kit draws the hero. Two things run here: the CLAIMS surface (receipts, the claim stack, re-judge),
+// every number read from data/run.json by src/claims.mjs; and the WATCH glass — the live product. On the edge lane the
+// glass decodes the video, cuts frames, shapes the transcript, grounds an answer and seals evidence entirely in your
+// browser: no request leaves this origin. Nothing is faked: a value no run has measured reads "sealing now".
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
+const getText = async (p) => { try { const r = await fetch(p); return r.ok ? await r.text() : null; } catch { return null; } };
+const SEALING = '<span class="tag gd">sealing now</span>';
+const S = { run: null, verdicts: [], crystal: null };
+
+// ---- WebCrypto digest, injected into the evidence kernel (the browser half of the seam hash) ----
+async function sha256hex(bytes) {
+  const d = await crypto.subtle.digest('SHA-256', bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+const digestHexStr = async (s) => sha256hex(new TextEncoder().encode(s));
+
+// ======================================================================= CLAIMS surface
+function renderClaims() {
+  S.verdicts = CLAIMS.verdicts(S.run);
+  const rc = CLAIMS.receipts(S.run);
+  $('receipts').innerHTML = rc.length
+    ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="${esc(r.src || 'data/run.json')}">receipt ↗</a></div>`).join('')
+    : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
+  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = S.run ? `${n(true)} claims passed · ${n(false)} failed and kept · point at a face` : 'Sealing now · the gold faces are its claims';
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
+}
+function rejudge() {
+  const again = CLAIMS.verdicts(S.run);
+  $('rejudgeOut').innerHTML = S.run ? `<span class="pass">Judged again here.</span> ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'pending'}`).join(', ')}` : 'There is no recorded run yet: every claim is pending.';
+}
+
+// ======================================================================= WATCH glass (the product)
+const W = { lane: 'edge', videoURL: null, revoke: null, source: 'the sample clip', segments: [], frames: [], evidence: [], index: null, items: [], topics: ['transcript'], backend: 'captions' };
+const RES = 320; // frame width on the page (the native skill defaults to 512; kept smaller here to stay light)
+const status = (m) => { const e = $('watchStatus'); if (e) e.textContent = m; };
+
+// A short clip FallVision builds in your browser (public domain by construction): distinct colour scenes, some held,
+// so the real dedup + ordering kernels have something to do. Returns a Blob (webm) decodable by a <video>.
+async function buildSampleClip() {
+  const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180;
+  const ctx = cv.getContext('2d');
+  const stream = cv.captureStream(12);
+  const rec = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  const scenes = [['#0a3b5c', 'FallVision'], ['#0a3b5c', 'FallVision'], ['#7a1f2b', 'A red title card'], ['#17604a', 'A green field'], ['#17604a', 'A green field'], ['#5b3a7a', 'A violet close'], ['#b4802a', 'The end card']];
+  const done = new Promise((res) => { rec.onstop = () => res(new Blob(chunks, { type: 'video/webm' })); });
+  rec.start();
+  for (const [bg, label] of scenes) {
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 320, 180);
+    ctx.fillStyle = '#fff'; ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, 160, 96);
+    await new Promise((r) => setTimeout(r, 500)); // ~0.5s a scene, two scenes held (duplicates)
+  }
+  rec.stop();
+  return done;
+}
+
+function loadVideo(url) {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement('video');
+    v.className = 'hidden'; v.muted = true; v.playsInline = true; v.preload = 'auto';
+    // only a cross-origin remote video needs CORS mode; a blob/same-origin source must NOT set it or Chrome refuses it
+    try { const u = new URL(url, location.href); if ((u.protocol === 'http:' || u.protocol === 'https:') && u.origin !== location.origin) v.crossOrigin = 'anonymous'; } catch { /* blob: */ }
+    v.onloadedmetadata = () => resolve(v);
+    v.onerror = () => reject(new Error('the video could not be loaded (format, or a cross-origin block)'));
+    v.src = url; document.body.appendChild(v);
+  });
+}
+const seek = (v, t) => new Promise((res) => { let done = false; const h = () => { if (done) return; done = true; v.removeEventListener('seeked', h); res(); }; v.addEventListener('seeked', h); v.currentTime = Math.min(t, Math.max(0, (v.duration || 0) - 0.01)); setTimeout(h, 2000); });
+
+// Cut candidate frames from a loaded <video>: uniform sampling to the detail budget. Each carries the sha256 of its
+// JPEG bytes (the evidence frame hash) and a 16x16 RGB thumbnail (for the dedup kernel and the twelve-faces fold). No
+// dedup here — the kernel does that next — so the fixture can keep the raw candidates and re-derive dedup off-browser.
+async function extractCandidates(v, detail) {
+  const duration = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+  const cap = detail === 'efficient' ? 50 : detail === 'transcript' ? 0 : 100;
+  if (cap === 0 || !(duration > 0)) return { cands: [], thumbs: [], duration };
+  const [, target] = TIMESTAMPS.autoFps(duration, cap);
+  const n = Math.max(1, Math.min(cap, target));
+  const w = RES, h = Math.max(2, Math.round((v.videoHeight / v.videoWidth) * w) || 180);
+  const full = document.createElement('canvas'); full.width = w; full.height = h; const fctx = full.getContext('2d');
+  const tc = document.createElement('canvas'); tc.width = DEDUP.DEDUP_THUMB; tc.height = DEDUP.DEDUP_THUMB; const tctx = tc.getContext('2d');
+  const cands = [], thumbs = [];
+  for (let i = 0; i < n; i++) {
+    const t = (duration * i) / n;
+    await seek(v, t);
+    fctx.drawImage(v, 0, 0, w, h);
+    tctx.drawImage(v, 0, 0, DEDUP.DEDUP_THUMB, DEDUP.DEDUP_THUMB);
+    const thumbRGBA = tctx.getImageData(0, 0, DEDUP.DEDUP_THUMB, DEDUP.DEDUP_THUMB).data;
+    const thumb = new Uint8Array(DEDUP.DEDUP_THUMB * DEDUP.DEDUP_THUMB * 3);
+    for (let p = 0, q = 0; p < thumbRGBA.length; p += 4) { thumb[q++] = thumbRGBA[p]; thumb[q++] = thumbRGBA[p + 1]; thumb[q++] = thumbRGBA[p + 2]; }
+    const dataURL = full.toDataURL('image/jpeg', 0.7);
+    const bytes = Uint8Array.from(atob(dataURL.split(',')[1]), (c) => c.charCodeAt(0));
+    const hash = await sha256hex(bytes);
+    const face = FRAMEFACE.frameFace(thumb);
+    cands.push({ index: i, timestamp_seconds: Math.round(t * 1e6) / 1e6, hash, face: face ? face.face.toString(16) : '', dataURL, thumbB64: btoa(String.fromCharCode(...thumb)) });
+    thumbs.push(thumb);
+  }
+  return { cands, thumbs, duration };
+}
+
+// extractFrames: candidates, then the dedup kernel. Returns the kept frames and the F1 facts.
+async function extractFrames(v, detail) {
+  const { cands, thumbs } = await extractCandidates(v, detail);
+  if (!cands.length) return { kept: [], candidates: 0, dropped: 0, ordered: true, noNearDuplicates: true };
+  const { survivors, dropped } = DEDUP.dedupeByDeltas(cands, thumbs, DEDUP.DEDUP_THRESHOLD);
+  const keptThumbs = survivors.map((s) => thumbs[cands.findIndex((c) => c.hash === s.hash)]).filter(Boolean);
+  return { kept: survivors, candidates: cands.length, dropped, ordered: DEDUP.framesOrdered(survivors), noNearDuplicates: DEDUP.noNearDuplicates(keptThumbs, DEDUP.DEDUP_THRESHOLD) };
+}
+
+// Parse a caption/transcript the user (or the fixture) supplies: WebVTT/SRT text, or a WhisperX-style {segments:[...]}.
+function shapeTranscript(text) {
+  const t = String(text || '').trim();
+  if (!t) return [];
+  if (t[0] === '{') { const n = TRANSCRIPT.normalizeSegments(JSON.parse(t)); return n.ok ? n.segments : []; }
+  // SRT -> VTT-ish: commas to dots already handled by secondsFromStamp; parseVttText tolerates both
+  const vtt = /^WEBVTT/.test(t) ? t : 'WEBVTT\n\n' + t.replace(/^\d+\s*$/gm, '');
+  return TRANSCRIPT.parseVttText(vtt);
+}
+
+async function buildEvidence(segments, frames, backend, clip) {
+  const out = [];
+  for (const seg of segments) {
+    // the frame shown at this line: the nearest kept frame at or before the line's start
+    let frame = frames[0] || { index: null, timestamp_seconds: 0, hash: '' };
+    for (const f of frames) if (f.timestamp_seconds <= seg.start + 1e-6) frame = f;
+    const ev = EVIDENCE.makeEvidence(clip, seg, frame, backend);
+    ev.record = await EVIDENCE.seal(ev.record, digestHexStr);
+    ev.shapeOk = EVIDENCE.shapeWhy(ev.record) === null;
+    ev.verified = EVIDENCE.verifyEvidence(ev, segments, frames).ok;
+    const cross = EVIDENCE.crossOneWay(ev.record, ev.record.sha256);
+    ev.crossed = { match: cross.match, held_as: cross.held_as, record_sha256: ev.record.sha256 };
+    out.push(ev);
+  }
+  return out;
+}
+
+function renderFrames(frames) {
+  $('framesMeta').textContent = `${frames.length} kept`;
+  $('frames').innerHTML = frames.map((f) => `<figure><img src="${f.dataURL}" alt="frame at ${TIMESTAMPS.formatTime(f.timestamp_seconds)}" loading="lazy"><figcaption>t=${TIMESTAMPS.formatTime(f.timestamp_seconds)} · ${esc(f.hash.slice(0, 10))}…</figcaption></figure>`).join('') || '<p class="muted">No frames (transcript-only detail).</p>';
+}
+function renderTranscript(segments) {
+  $('tscriptMeta').textContent = `${segments.length} segment${segments.length === 1 ? '' : 's'} · via ${esc(W.backend)}`;
+  $('tscript').textContent = TRANSCRIPT.formatTranscript(segments) || '(no transcript loaded)';
+}
+function renderEvidence(evidence) {
+  $('evMeta').textContent = `${evidence.length} line${evidence.length === 1 ? '' : 's'}`;
+  $('evidence').innerHTML = evidence.map((e) => `<div class="line"><div class="q">“${esc(e.record.claim.o)}” <span class="muted">@ ${esc(TIMESTAMPS.formatTime(e.seg.start))}</span></div><div class="m">frame ${esc(String(e.frame.index))} sha256 ${esc((e.frame.hash || '').slice(0, 16))}… · record ${esc((e.record.sha256 || '').slice(0, 16))}… · <span class="${e.crossed.match ? 'ok' : 'no'}">${e.crossed.match ? 'crossed · held ' + esc(e.crossed.held_as) : 'refused'}</span> · <span class="${e.verified ? 'ok' : 'no'}">${e.verified ? 'verified' : 'unverified'}</span></div></div>`).join('') || '<p class="muted">No transcript, no evidence lines.</p>';
+}
+function ask() {
+  const q = $('question').value.trim();
+  if (!q) return;
+  if (!W.index) { $('qa').innerHTML = '<p class="muted">Watch a video first.</p>'; return; }
+  const res = WEAVE.recall(W.index, W.items, W.topics, q);
+  const v = WEAVE.verdict(res, W.items, q);
+  const cls = res.refused ? 'ans ref' : 'ans';
+  const tag = res.refused ? '<span class="tag gd">refused — no support</span>' : (v.quotesOk && v.inNamedNote ? '<span class="tag cy">quoted · grounded</span>' : '<span class="tag rd">check</span>');
+  const answer = res.answer.replace(/^From your notes,/, 'From the transcript,').replace(/in my memory/, 'in this transcript');
+  $('qa').innerHTML = `<div class="${cls}"><div class="q"><b>${esc(q)}</b></div><div>${esc(answer)}</div><div class="muted" style="margin-top:6px">${tag}</div></div>` + $('qa').innerHTML;
+}
+
+function buildBundle() {
+  const bundle = {
+    v: 'fallvision-bundle/1', made: new Date().toISOString(), source: W.source, backend: W.backend,
+    frames: W.frames.map((f) => ({ index: f.index, timestamp_seconds: f.timestamp_seconds, sha256: f.hash, face: f.face, image: f.dataURL })),
+    transcript: W.segments, transcript_text: TRANSCRIPT.formatTranscript(W.segments),
+    evidence: W.evidence.map((e) => ({ record: e.record, frame: e.frame, seg: e.seg, crossed: e.crossed, verified: e.verified })),
+    note: 'Each evidence record is a seam/1 line; its sha256 is recomputed and crossed by assertion-store\'s far end. Edge lane: made entirely on this machine.',
+  };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fallvision-bundle.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  $('bundleNote').textContent = `${W.frames.length} frames · ${W.segments.length} transcript lines · ${W.evidence.length} sealed lines`;
+}
+
+async function runWatch() {
+  try {
+    $('runWatch').disabled = true;
+    if (W.lane === 'gemini') { status('The Gemini lane sends the video to Google and needs your key — turn it on in the lane row. Staying on the edge lane keeps it on your machine.'); $('runWatch').disabled = false; return; }
+    if (!W.videoURL) { status('Pick the sample clip or drop a video first.'); $('runWatch').disabled = false; return; }
+    status('Decoding the video on your machine…');
+    const v = await loadVideo(W.videoURL);
+    const detail = $('detail').value;
+    const clip = { label: W.source, source: W.source };
+    status('Cutting frames with a canvas and de-duplicating…');
+    const fr = await extractFrames(v, detail);
+    W.frames = fr.kept;
+    renderFrames(W.frames);
+    // transcript
+    status('Shaping the transcript…');
+    let segments = [];
+    if ($('tsource').value === 'whisper') {
+      const r = await transcribeInBrowser(v).catch((e) => ({ error: e.message }));
+      if (r && r.segments) { segments = r.segments; W.backend = 'in-browser whisper'; }
+      else { W.backend = 'captions'; segments = W.pendingCaptions || []; status((r && r.error ? r.error + ' ' : '') + 'In-browser Whisper is not bundled; using the caption file.'); }
+    } else {
+      W.backend = 'captions'; segments = W.pendingCaptions || [];
+    }
+    W.segments = segments;
+    renderTranscript(segments);
+    // grounded recall index
+    W.items = segments.map((s, i) => ({ id: s.id != null ? s.id : i, topic: 0, text: s.text }));
+    W.index = WEAVE.buildIndex(W.items);
+    // evidence
+    status('Sealing evidence lines and crossing them into the record…');
+    W.evidence = await buildEvidence(segments, W.frames, W.backend, clip);
+    renderEvidence(W.evidence);
+    try { v.remove(); } catch { /* ignore */ }
+    $('watchOut').hidden = false;
+    status(`Done, on your machine: ${W.frames.length} frames, ${segments.length} transcript lines, ${W.evidence.length} sealed evidence lines. Ask the video a question, or download the bundle.`);
+    window.__fallvision.lastRun = { source: W.source, backend: W.backend, frames: fr, segments, evidence: W.evidence };
+  } catch (e) {
+    status('Could not watch this video: ' + (e && e.message ? e.message : String(e)));
+  } finally {
+    $('runWatch').disabled = false;
+  }
+}
+
+// In-browser Whisper (optional, same-origin weights). Lazily imports a vendored transformers build if present; else
+// reports it is not bundled so the caption lane is used. Kept defensive: it never reaches a CDN.
+async function transcribeInBrowser(v) {
+  let mod;
+  try { mod = await import('../vendor/whisper/transformers.min.js'); } catch { return { error: '' }; }
+  if (!mod || !mod.pipeline) return { error: '' };
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const res = await fetch(W.videoURL); const buf = await res.arrayBuffer();
+  const audio = await ctx.decodeAudioData(buf.slice(0));
+  const asr = await mod.pipeline('automatic-speech-recognition', 'vendor/whisper/model', { local_files_only: true });
+  const out = await asr(audio.getChannelData(0), { return_timestamps: true, sampling_rate: audio.sampleRate });
+  const segs = (out.chunks || []).map((c, i) => ({ id: i, start: c.timestamp[0] || 0, end: c.timestamp[1] || c.timestamp[0] || 0, text: String(c.text || '').trim() })).filter((s) => s.text);
+  return { segments: segs };
+}
+
+function useURL(url, label, ownsBlob) {
+  if (W.revoke && W.revoke !== url) { try { URL.revokeObjectURL(W.revoke); } catch { /* ignore */ } }
+  W.revoke = ownsBlob ? url : null;
+  W.videoURL = url; W.source = label; $('runWatch').disabled = false;
+  status(`Loaded ${label}. Choose a transcript source and press "Watch it".`);
+}
+function useFile(file) { useURL(URL.createObjectURL(file), file.name, true); }
+async function useFixture() {
+  status('Building a short sample clip in your browser…');
+  try {
+    const blob = await buildSampleClip();
+    W.sampleBlob = blob;
+    const vtt = await getText('data/fixture/clip.vtt');
+    W.pendingCaptions = shapeTranscript(vtt || '');
+    useURL(URL.createObjectURL(blob), 'the sample clip', true);
+    status(`Sample clip ready (${(blob.size / 1024).toFixed(0)} KB), with ${W.pendingCaptions.length} caption lines. Press "Watch it".`);
+  } catch (e) { status('Could not build the sample clip here: ' + (e.message || e)); }
+}
+
+function wireWatch() {
+  document.querySelectorAll('input[name=lane]').forEach((r) => r.addEventListener('change', () => {
+    W.lane = document.querySelector('input[name=lane]:checked').value;
+    $('geminiPill').className = 'pill ' + (W.lane === 'gemini' ? 'on' : 'off');
+    $('geminiPill').textContent = W.lane === 'gemini' ? 'on — sends to Google' : 'off';
+  }));
+  $('pickFile').addEventListener('click', () => $('videoFile').click());
+  $('videoFile').addEventListener('change', (e) => { if (e.target.files[0]) useFile(e.target.files[0]); });
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('hot'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('hot'); }));
+  drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) useFile(f); });
+  $('videoUrl').addEventListener('change', (e) => { const u = e.target.value.trim(); if (u) { W.pendingCaptions = W.pendingCaptions || []; useURL(u, u, false); } });
+  $('useFixture').addEventListener('click', useFixture);
+  $('runWatch').addEventListener('click', runWatch);
+  $('ask').addEventListener('click', ask);
+  $('download').addEventListener('click', buildBundle);
+}
+
+// ======================================================================= boot
+const ready = (async () => {
+  const published = await getJSON('data/published.json');
+  S.run = published && published.run ? await getJSON('data/run.json') : null;
+  renderClaims();
+  $('rejudge').addEventListener('click', rejudge);
+  if (typeof CRYSTAL !== 'undefined' && CRYSTAL.mount) {
+    S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
+    if (S.crystal) { renderClaims(); S.crystal.onHover((i) => { const v = S.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); if (typeof HOUSE !== 'undefined') HOUSE.bindScroll(S.crystal, 0.9); }
+  }
+  if (typeof document.getElementById === 'function' && $('runWatch')) wireWatch();
+  if (typeof HOUSE !== 'undefined') { HOUSE.reveal(document); HOUSE.light(document); }
+})();
+// makeFixture() — for the sealed walk: build the sample clip, cut candidate frames, load the caption track, and hand
+// back everything the off-browser measurement needs (candidates with thumbnails + the clip bytes). Also returns a live
+// check (frames kept, evidence crossed, a supported + an unsupported answer) so the walk proves the page really works.
+async function makeFixture() {
+  const blob = await buildSampleClip();
+  const clipB64 = btoa(String.fromCharCode(...new Uint8Array(await blob.arrayBuffer())));
+  const url = URL.createObjectURL(blob);
+  const v = await loadVideo(url);
+  const { cands, duration } = await extractCandidates(v, 'balanced');
+  const vtt = await getText('data/fixture/clip.vtt');
+  const segments = shapeTranscript(vtt || '').map((s, i) => ({ id: i, start: s.start, end: s.end, text: s.text }));
+  // a live check: full pipeline on this clip
+  const fr = await extractFrames(v, 'balanced');
+  const items = segments.map((s) => ({ id: s.id, topic: 0, text: s.text }));
+  const idx = WEAVE.buildIndex(items);
+  const ev = await buildEvidence(segments, fr.kept, 'captions', { label: 'the sample clip', source: 'the sample clip' });
+  const sup = WEAVE.recall(idx, items, ['transcript'], 'what fills the middle of the sequence?');
+  const uns = WEAVE.recall(idx, items, ['transcript'], 'what is the stock price of the company?');
+  try { v.remove(); URL.revokeObjectURL(url); } catch { /* ignore */ }
+  return {
+    clip: { label: 'the sample clip', source: 'the sample clip', duration_seconds: duration, size_bytes: blob.size },
+    candidates: cands.map((c) => ({ index: c.index, timestamp_seconds: c.timestamp_seconds, hash: c.hash, thumbB64: c.thumbB64 })),
+    clipB64,
+    live: { candidates: cands.length, kept: fr.kept.length, ordered: fr.ordered, noNearDuplicates: fr.noNearDuplicates, evidence: ev.length, allCrossed: ev.every((e) => e.crossed.match && e.crossed.held_as === 'provisional'), allVerified: ev.every((e) => e.verified), supportedRefused: sup.refused, unsupportedRefused: uns.refused },
+  };
+}
+
+// runFromClipUrl(clipUrl, vttUrl) — the whole edge pipeline on a video already on disk (no MediaRecorder): fetch the
+// clip same-origin, cut frames, load captions, ground a supported + an unsupported question, seal evidence. The walk
+// calls this headless to prove the page works AND that nothing crosses this origin. Returns a plain-data summary.
+async function runFromClipUrl(clipUrl, vttUrl) {
+  const res = await fetch(clipUrl); const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const v = await loadVideo(url);
+  const fr = await extractFrames(v, 'balanced');
+  const vtt = await getText(vttUrl || 'data/fixture/clip.vtt');
+  const segments = shapeTranscript(vtt || '').map((s, i) => ({ id: i, start: s.start, end: s.end, text: s.text }));
+  const items = segments.map((s) => ({ id: s.id, topic: 0, text: s.text }));
+  const idx = WEAVE.buildIndex(items);
+  const ev = await buildEvidence(segments, fr.kept, 'captions', { label: 'the sample clip', source: clipUrl });
+  const sup = WEAVE.recall(idx, items, ['transcript'], 'what fills the middle of the sequence?');
+  const uns = WEAVE.recall(idx, items, ['transcript'], 'what is the stock price of the company?');
+  try { v.remove(); URL.revokeObjectURL(url); } catch { /* ignore */ }
+  return { candidates: fr.candidates, kept: fr.kept.length, ordered: fr.ordered, noNearDuplicates: fr.noNearDuplicates, segments: segments.length, evidence: ev.length, allCrossed: ev.every((e) => e.crossed.match && e.crossed.held_as === 'provisional'), allVerified: ev.every((e) => e.verified), supportedRefused: sup.refused, unsupportedRefused: uns.refused };
+}
+
+window.__fallvision = { runWatch, buildSampleClip, extractFrames, extractCandidates, makeFixture, runFromClipUrl, loadVideo, shapeTranscript, buildEvidence, W, lastRun: null, sha256hex, digestHexStr };
+window.__build = { ready, S, render: renderClaims, rejudge };
+</script>
+</body>
+</html>

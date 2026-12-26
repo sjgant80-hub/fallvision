@@ -1,0 +1,35 @@
+FallVision
+==========
+
+FallVision gives the sovereign estate eyes and ears for video. It eats, in place, the MIT
+"Watch" skill and wraps it in the estate's senses: a watched video becomes timestamped frames
+and a transcript, then sealed evidence that crosses into the shared record exactly as a
+document's evidence does.
+
+Eaten in place
+--------------
+- bradautomates/claude-video — the "watch" skill (Python), MIT, (c) 2026 Bradley Bonanno.
+  Kept byte-for-byte under skills/watch/ and tests/, with its plugin manifests
+  (.claude-plugin/, .codex-plugin/, .agents/) and hooks/. FallVision adds no logic to the skill;
+  it wraps it. The eaten copy is held byte-identical by scripts/measure.mjs against
+  data/fixture/upstream-manifest.json. Upstream: https://github.com/bradautomates/claude-video
+
+Estate organs reused byte-for-byte (not rebuilt; pinned in vendor/SOURCE.json, held by
+scripts/vendor.mjs --check)
+-----------------------------------------------------------------------------------------------
+- the-weave          — grounded recall (quote the transcript or refuse).
+- assertion-store    — the DSI-bridge sealed record and one-way crossing (vendor/seam/).
+- twelve-faces       — the primorial fold (12 bytes <-> one integer) for the frame store.
+- LIGHT              — the estate's lossless codec for the transcript store (vendor/light/).
+- fall-remember      — content-addressed memory: what was watched is remembered.
+- airgap-prover      — the egress verdict (vendor/airgap/).
+- witness            — the deterministic mutation + fuzz gate (cloned in CI).
+- house-standard     — the page the product is built on (vendor/house/).
+
+Credits (unconditional)
+-----------------------
+Powered by the Konomi architecture, created by Thomas Frumkin.
+DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research
+Division — ThunderStruck Service LLC.
+
+Built by Kar, for Simon Gant. Supplied by AI Native Solutions. MIT licence (see LICENSE).

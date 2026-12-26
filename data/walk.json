@@ -1,0 +1,30 @@
+{
+ "v": "fallvision-walk/1",
+ "at": "2026-12-25T22:28:09.642Z",
+ "url": "http://127.0.0.1:8817/",
+ "cloud_off": {
+  "requests": 12,
+  "cross_origin": 0,
+  "with_body": 0,
+  "origins": [
+   "http://127.0.0.1:8817"
+  ]
+ },
+ "control": {
+  "attempted": true,
+  "target": "https://fallvision-phone-home.invalid/leak",
+  "caught": true
+ },
+ "live": {
+  "candidates": 6,
+  "kept": 1,
+  "ordered": true,
+  "noNearDuplicates": true,
+  "segments": 5,
+  "evidence": 5,
+  "allCrossed": true,
+  "allVerified": true,
+  "supportedRefused": false,
+  "unsupportedRefused": true
+ }
+}

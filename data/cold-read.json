@@ -1,0 +1,40 @@
+{
+ "v": "fallvision-cold-read/1",
+ "model": "qwen2.5:7b",
+ "note": "a local 7B read only the page and answered as each buyer persona",
+ "prose_chars": 8445,
+ "personas": 5,
+ "gaps": 0,
+ "results": [
+  {
+   "who": "a litigator",
+   "question": "In one sentence, what does FallVision do, and how does it turn a video into evidence?",
+   "answer": "FallVision turns a video into searchable frames and a transcript, with every claim about it sealed as a quoted line, timestamp, and frame hash, turning the video into evidence like a document.",
+   "answered": true
+  },
+  {
+   "who": "a first-time user",
+   "question": "How do I use it, step by step, from dropping a video to downloading the result?",
+   "answer": "1. Choose the sample clip or drop your own video/paste a direct URL.\n2. Press \"Watch it.\"\n3. Read the frames and transcript.\n4. Ask the video a question—it answers with a quoted line or says it cannot.\n5. Download the bundle: the frames, the transcript, and the sealed evidence lines.",
+   "answered": true
+  },
+  {
+   "who": "a CISO",
+   "question": "On the default edge lane, does my video leave my machine? What proves it?",
+   "answer": "On the default edge lane, your video does not leave your machine. This is proven by the fact that \"With the cloud lane off, the page makes no request to any other origin — proven on every build by a live walk and the egress verdict.\"",
+   "answered": true
+  },
+  {
+   "who": "a CFO",
+   "question": "What does FallVision cost to run, and what do I own?",
+   "answer": "FallVision is MIT-licensed and public, so there is no licence fee, no per-seat charge, and no metered video-API bill. You own what you run, as it runs on hardware you already own.",
+   "answered": true
+  },
+  {
+   "who": "an engineer",
+   "question": "Which part is eaten from an existing open-source project, and which estate organs does it reuse?",
+   "answer": "FallVision eats bradautomates/claude-video (the MIT Watch skill, © Bradley Bonanno). It reuses the following estate organs: the-the-weave, assertion-store, twelve-faces, and LIGHT.",
+   "answered": true
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "v": "fallvision-upstream/1",
+ "source": "bradautomates/claude-video",
+ "note": "SHA-256 of the pristine upstream Watch skill; measure.mjs holds the eaten copy to these",
+ "files": {
+  "skills/watch/scripts/build-skill.sh": "f4e3433b2dccff9a6bf97f3ccd8c8415086dc007cd89eb4bfee5dfbbb30d42a1",
+  "skills/watch/scripts/config.py": "38f317437a32aa40dcb0cb5c0487322c7546bc12fee1f431f42b343ba9ff15ba",
+  "skills/watch/scripts/download.py": "c699661d723c9c2732cb8d79076927ac7c4a81ca122dde272333496ac7103729",
+  "skills/watch/scripts/frames.py": "27f6ee117d2cee6ca40a719c21ad1b76b12a6880acebc8d31f8346f6ee7fb499",
+  "skills/watch/scripts/gemini.py": "55edd2a3228b4e5e93557beb44f980079057adc09059aed424d35ea746dc5647",
+  "skills/watch/scripts/local_whisperx.py": "1cbcc89b42f3c5a135d52e0a6ab8db05a09dea823db8d30f751dd2f67d07d41f",
+  "skills/watch/scripts/runtime.py": "0993c9f0a8b668a71411fd6d5058d2fef91e8d1c93a26797d85cf024a50301fe",
+  "skills/watch/scripts/setup.py": "e58b70a0700092ba4365ede2fe66b78bd28f4c2e3f28b5f41efdc5488d61be44",
+  "skills/watch/scripts/transcribe.py": "5bae1f664a378b59714717dd60e758b25ca8889b791109ffb92c37ec25421d87",
+  "skills/watch/scripts/watch.py": "d10d2322a0fca45704b7f8b6c2206eb88104f78098f09211be5046499ee0c591",
+  "skills/watch/scripts/whisper.py": "7f0d9a9f89712fa851d64579b6c6bc015cf0999e7525fdeafd1c7c80549976d7",
+  "skills/watch/SKILL.md": "be9e1b870bc7c2794c34ae7d277956c7d2b471d120916153d78ee1e870c5feca"
+ }
+}

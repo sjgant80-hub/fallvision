@@ -1,0 +1,142 @@
+[
+ {
+  "mutation": ">= → >",
+  "snippet": "if (k >= c) return Array.from({ length: c }, (_, i) => i);",
+  "reason": "at n equal to count the spaced formula below also yields the full 0..count-1 range, so both branches return the same indices."
+ },
+ {
+  "mutation": "<= → <",
+  "snippet": "if (d <= 5) target = Math.min(mf, Math.max(10, Math.round(d * 6)));",
+  "reason": "at this focus boundary the fps clamps to MAX_FPS and the next branch re-derives the identical frame target, so the returned [fps, target] is the same."
+ },
+ {
+  "mutation": "<= → <",
+  "snippet": "else if (d <= 15) target = Math.min(mf, Math.max(30, Math.round(d * 4)));",
+  "reason": "at this focus boundary the fps clamps to MAX_FPS and the next branch re-derives the identical frame target, so the returned [fps, target] is the same."
+ },
+ {
+  "mutation": "<= → <",
+  "snippet": "else if (d <= 30) target = Math.min(mf, 60);",
+  "reason": "at this focus boundary the fps clamps to MAX_FPS and the next branch re-derives the identical frame target, so the returned [fps, target] is the same."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "if (parts.length > 1) {",
+  "reason": "for a single-part time (no colon) the tail and head slices are empty, so the extra checks run over nothing and the result is unchanged."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "return t !== '' && /^[+-]?((\\d+(\\.\\d*)?)|(\\.\\d+))([eE][+-]?\\d+)?$/.test(t) && Number.isFin",
+  "reason": "isNum only feeds parseTime, which re-checks finiteness and sign on every part; a value that slips past this guard is still rejected downstream, so the observable result (a thrown error) is unchanged."
+ },
+ {
+  "mutation": "<= → <",
+  "snippet": "if (th.length !== cands.length || cands.length <= 1) {",
+  "reason": "for a single candidate the early-return path and the loop path both return that one frame reindexed to 0; the result is identical."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < x.length; i++) sum += Math.abs((x[i] | 0) - (y[i] | 0));",
+  "reason": "loop bound reads one past the end; the out-of-range element is undefined and the body handles it with no effect on the result."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 1; i < th.length; i++) if (frameDelta(th[i], th[i - 1]) <= threshold) return ",
+  "reason": "loop bound reads one past the end; the out-of-range element is undefined and the body handles it with no effect on the result."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "while (i < lines.length) {",
+  "reason": "loop bound reads one past the end; the out-of-range element is undefined and the body handles it with no effect on the result."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "while (i < lines.length && lines[i] !== '') i += 1;",
+  "reason": "loop bound reads one past the end; the out-of-range element is undefined and the body handles it with no effect on the result."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "while (i < lines.length && lines[i] !== '') {",
+  "reason": "loop bound reads one past the end; the out-of-range element is undefined and the body handles it with no effect on the result."
+ },
+ {
+  "mutation": "== → !=",
+  "snippet": "if (startSeconds == null && endSeconds == null) return arr(segments);",
+  "reason": "an early-return optimization; with both ends open the range filter below admits every segment, so the result is identical."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let k = 0; k < 12; k++) out[k] = counts[k] ? Math.min(255, Math.max(0, Math.round(sum",
+  "reason": "writes one past a fixed 12-byte typed array; the out-of-range write is silently dropped, so the twelve face bytes are unchanged."
+ },
+ {
+  "mutation": "< → <=",
+  "snippet": "for (let i = 0; i < 12; i++) if (back[i] !== bytes[i]) return false;",
+  "reason": "loop bound reads one past the end; the out-of-range element is undefined and the body handles it with no effect on the result."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const bytesOf = (x) => (x && typeof x.length === 'number' && typeof x !== 'string' ? x : n",
+  "reason": "the thumbnail helper falls through to the empty value for a non-array either way (a string of the wrong content still yields the zero signature), so the result is unchanged."
+ },
+ {
+  "mutation": "|| → &&",
+  "snippet": "if (!back || back.length !== 12) return false;",
+  "reason": "unreachable for a valid fold: unfoldCode always returns 12 bytes here, so neither side of this guard ever fires."
+ },
+ {
+  "mutation": "return false → return true",
+  "snippet": "if (face == null) return false;",
+  "reason": "unreachable for a valid 12-byte signature: foldCode never returns null for bytes 0-255 and the unfold always matches, so this guard never fires."
+ },
+ {
+  "mutation": "return false → return true",
+  "snippet": "if (!back || back.length !== 12) return false;",
+  "reason": "unreachable for a valid 12-byte signature: foldCode never returns null for bytes 0-255 and the unfold always matches, so this guard never fires."
+ },
+ {
+  "mutation": "return false → return true",
+  "snippet": "for (let i = 0; i < 12; i++) if (back[i] !== bytes[i]) return false;",
+  "reason": "unreachable for a valid 12-byte signature: foldCode never returns null for bytes 0-255 and the unfold always matches, so this guard never fires."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const r = record && typeof record === 'object' ? record : {};",
+  "reason": "the value is read only through the safe accessor prop(), which returns undefined for a non-object whether the fallback is {} or the raw value, so the result is unchanged."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const c = r.claim && typeof r.claim === 'object' ? r.claim : {};",
+  "reason": "the value is read only through the safe accessor prop(), which returns undefined for a non-object whether the fallback is {} or the raw value, so the result is unchanged."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const f = fields !== null && typeof fields === 'object' ? fields : {};",
+  "reason": "the value is read only through the safe accessor prop(), which returns undefined for a non-object whether the fallback is {} or the raw value, so the result is unchanged."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const rec = e.record && typeof e.record === 'object' ? e.record : {};",
+  "reason": "the value is read only through the safe accessor prop(), which returns undefined for a non-object whether the fallback is {} or the raw value, so the result is unchanged."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const claim = rec.claim && typeof rec.claim === 'object' ? rec.claim : {};",
+  "reason": "the value is read only through the safe accessor prop(), which returns undefined for a non-object whether the fallback is {} or the raw value, so the result is unchanged."
+ },
+ {
+  "mutation": "&& → ||",
+  "snippet": "const r = record !== null && typeof record === 'object' ? record : {};",
+  "reason": "the value is read only through the safe accessor prop(), which returns undefined for a non-object whether the fallback is {} or the raw value, so the result is unchanged."
+ },
+ {
+  "mutation": "|| → &&",
+  "snippet": "if (c == null || typeof c !== 'object' || Array.isArray(c) || Object.keys(c).length !== 3 ",
+  "reason": "the Array.isArray(c) clause is backstopped by the s/p/o membership check below (an array has no s, p or o key, so .every fails), making this guard redundant and the mutant equivalent."
+ },
+ {
+  "mutation": "> → >=",
+  "snippet": "const pass = refused === uns.length && invented === 0 && answered >= 1 && sup.length > 0 &",
+  "reason": "sup.length > 0 is redundant here: answered >= 1 already cannot hold unless there is a supported question, so widening it changes no verdict."
+ }
+]

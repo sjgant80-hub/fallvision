@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FallVision</title>
+<meta name="description" content="Drop a video and, on your own machine, get timestamped frames, a transcript and a grounded answer, kept as sealed evidence. Offline by default. Every number is a sealed receipt you can re-derive in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/*HOUSE_CSS*/
+</style>
+<style>
+/* FallVision product surface — built on the house tokens */
+.watch{display:grid;gap:18px}
+.lanes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lanes label{font-size:14px;color:var(--ink-2,#9fb0c0);display:flex;gap:6px;align-items:center}
+.drop{border:1px dashed var(--line,#26384a);border-radius:14px;padding:22px;text-align:center;background:rgba(255,255,255,.02)}
+.drop.hot{border-color:var(--cy,#39d6c6);background:rgba(57,214,198,.06)}
+.framegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.framegrid figure{margin:0;border:1px solid var(--line,#26384a);border-radius:10px;overflow:hidden;background:#0a131c}
+.framegrid img{display:block;width:100%;height:auto;image-rendering:auto}
+.framegrid figcaption{font-size:12px;padding:5px 7px;color:var(--ink-2,#9fb0c0);font-variant-numeric:tabular-nums}
+.tscript{max-height:260px;overflow:auto;background:#07101a;border:1px solid var(--line,#26384a);border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap}
+.ev{display:grid;gap:8px}
+.ev .line{border:1px solid var(--line,#26384a);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.ev .q{color:var(--ink,#e8eef4)}.ev .m{color:var(--ink-2,#9fb0c0);font:12px/1.5 ui-monospace,monospace;word-break:break-all}
+.ev .ok{color:var(--cy,#39d6c6)} .ev .no{color:var(--rd,#ff6b6b)}
+.qa .ans{border-left:3px solid var(--cy,#39d6c6);padding:8px 12px;margin-top:8px;background:rgba(57,214,198,.05);border-radius:0 8px 8px 0}
+.qa .ans.ref{border-left-color:var(--gd,#f5c451);background:rgba(245,196,81,.05)}
+input[type=text],input[type=url],select,textarea{background:#07101a;color:var(--ink,#e8eef4);border:1px solid var(--line,#26384a);border-radius:8px;padding:9px 11px;font:14px/1.4 inherit;width:100%}
+.ctrlrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.muted{color:var(--ink-2,#9fb0c0);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid var(--line,#26384a)}
+.pill.on{color:var(--cy,#39d6c6);border-color:var(--cy,#39d6c6)} .pill.off{color:var(--ink-2,#9fb0c0)}
+.statusline{font-size:13px;color:var(--ink-2,#9fb0c0);min-height:18px}
+video.hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of FallVision's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · FallVision</p>
+    <h1>Give the estate <em>eyes.</em></h1>
+    <p class="sub">Drop a video. On your own machine it becomes timestamped frames, a transcript and a grounded answer — kept as sealed evidence, like a document. Offline by default.</p>
+    <div class="cta"><a class="btn primary" href="#watch">Watch a video →</a><a class="btn ghost" href="#result">See the sealed run</a></div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
+</header>
+
+<section class="pad" id="watch">
+  <div class="wrap">
+    <p class="kline reveal">The product</p>
+    <h2 class="claim reveal">Watch a video. <b>It stays on your machine.</b></h2>
+    <div class="glass reveal watch" style="text-align:left">
+      <div class="lanes">
+        <span class="muted">Lane:</span>
+        <label><input type="radio" name="lane" value="edge" checked> Edge — on your machine, offline</label>
+        <label><input type="radio" name="lane" value="gemini"> Gemini (your key, sends the video to Google) <span class="pill off" id="geminiPill">off</span></label>
+      </div>
+      <div class="ctrlrow">
+        <div>
+          <label class="muted" for="videoUrl">A video URL, or drop a file below</label>
+          <input type="url" id="videoUrl" placeholder="https://… (direct video or a file:// you allow)">
+        </div>
+        <button class="btn ghost" id="useFixture" type="button">Use the sample clip</button>
+      </div>
+      <div class="drop" id="drop">
+        <input type="file" id="videoFile" accept="video/*" style="display:none">
+        <p class="muted">Drop a video here, or <button class="btn ghost" id="pickFile" type="button">choose a file</button>. Nothing is uploaded on the edge lane.</p>
+      </div>
+      <div class="lanes">
+        <label>Detail:
+          <select id="detail"><option value="balanced">balanced (scene, cap 100)</option><option value="efficient">efficient (keyframes, cap 50)</option><option value="transcript">transcript only</option></select>
+        </label>
+        <label>Transcript:
+          <select id="tsource"><option value="captions">caption / transcript file</option><option value="whisper">in-browser Whisper (loads once)</option></select>
+        </label>
+        <button class="btn primary" id="runWatch" type="button" disabled>Watch it</button>
+      </div>
+      <p class="statusline" id="watchStatus" aria-live="polite">Pick the sample clip or drop a video to begin.</p>
+
+      <div id="watchOut" hidden>
+        <h3>Frames <span class="muted" id="framesMeta"></span></h3>
+        <div class="framegrid" id="frames"></div>
+        <h3 style="margin-top:18px">Transcript <span class="muted" id="tscriptMeta"></span></h3>
+        <div class="tscript" id="tscript"></div>
+        <h3 style="margin-top:18px">Ask the video</h3>
+        <div class="ctrlrow"><input type="text" id="question" placeholder="Ask only what the transcript can answer…"><button class="btn primary" id="ask" type="button">Ask</button></div>
+        <div class="qa" id="qa"></div>
+        <h3 style="margin-top:18px">Sealed evidence <span class="muted" id="evMeta"></span></h3>
+        <p class="muted">Each line is a <code>seam/1</code> record — a quoted line, its timestamp and the hash of the frame — crossed into the estate's record, held <b>provisional</b>. A video is evidence like a document.</p>
+        <div class="ev" id="evidence"></div>
+        <div class="row" style="margin-top:14px"><button class="btn primary" id="download" type="button">Download the bundle ↓</button><span class="muted" id="bundleNote"></span></div>
+      </div>
+    </div>
+    <details class="honest reveal"><summary>Start here — how to use it</summary><div class="in">
+      <p><b>1.</b> Choose the <b>sample clip</b> (FallVision builds a short clip in your browser) or drop your own video / paste a direct URL.</p>
+      <p><b>2.</b> Press <b>Watch it</b>. On the edge lane everything runs on your machine: frames are cut from the video with a canvas, the transcript comes from a caption file you load or an in-browser Whisper pass, and nothing is uploaded.</p>
+      <p><b>3.</b> Read the frames and transcript, <b>ask the video</b> a question — it answers with a quoted line or says it cannot — and <b>download the bundle</b>: the frames, the transcript and the sealed evidence lines.</p>
+      <p>The Gemini lane is off until you turn it on and paste your own key; only then is the video sent to Google. Your key is never stored or committed.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The sealed run</p>
+    <h2 class="claim reveal">One short clip, on this machine. <b>Every number re-derived here.</b></h2>
+    <div class="stats" id="receipts">Sealing now.</div>
+  </div>
+</section>
+
+<section class="pad" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack">Sealing now.</div>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
+    <p class="sub2 reveal">Your browser reads the recorded run and rules on every claim with the same gated code — and the glass above re-runs the whole pipeline live.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <details class="honest reveal"><summary>How it works — traced from the real run</summary><div class="in">
+      <p><b>Frames.</b> The video is decoded in your browser. Timestamps are picked to a frame budget (dense for short clips, capped for long ones), one frame is cut per bucket with a canvas, then near-identical frames are dropped by a 16×16 colour-difference pass — the Watch skill's own logic, ported to a pure kernel.</p>
+      <p><b>Transcript.</b> Captions or a WhisperX file you load are parsed into timestamped lines; or an in-browser Whisper pass transcribes the audio. The model runs where the data is.</p>
+      <p><b>Grounded answer.</b> Your question is matched against the transcript lines; the best line is quoted verbatim and its source named, or the question is refused. This is <a href="https://sjgant80-hub.github.io/the-weave/">the-weave</a>'s recall kernel, re-proven here.</p>
+      <p><b>Evidence.</b> Each spoken line + the frame at it is sealed into a <code>seam/1</code> record whose SHA-256 is the one <a href="https://sjgant80-hub.github.io/assertion-store/">assertion-store</a>'s far end recomputes and crosses, held one-way as provisional.</p>
+      <p><b>Compression.</b> The transcript store is kept in LIGHT; each frame folds through twelve-faces to a 12-byte face.</p>
+    </div></details>
+    <details class="honest reveal"><summary>The blueprint — which estate organs it stands on</summary><div class="in">
+      <p><b>Eaten in place:</b> <code>bradautomates/claude-video</code>, the MIT Watch skill (Python) — <code>skills/watch/</code>, byte-identical, with its 16 test files and plugin manifests. FallVision rebuilds none of the senses below; it vendors them byte for byte (<code>vendor/SOURCE.json</code>, held by <code>scripts/vendor.mjs --check</code>).</p>
+      <p><b>the-weave</b> — grounded recall (quote or refuse). <b>assertion-store</b> — the sealed record + one-way crossing. <b>twelve-faces</b> — the primorial fold (12 bytes ↔ one integer). <b>LIGHT</b> — the estate's lossless codec for the transcript store. <b>witness</b> — the mutation + fuzz gate on the kernels. <b>airgap-prover</b> — the egress verdict. <b>fall-remember</b> — what was watched is remembered.</p>
+      <p><b>New code only:</b> the pure kernels that port the Watch skill's frame / dedup / timestamp / transcript logic with I/O injected, the evidence bridge, the glass, the measurement and the claims.</p>
+      <p><b>Powered by the Konomi architecture, created by Thomas Frumkin.</b></p>
+      <p><b>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</b></p>
+    </div></details>
+    <details class="honest reveal"><summary>Install it as the Watch skill / plugin</summary><div class="in">
+      <p>FallVision keeps its native form: the Claude Code and Codex plugin. Add the marketplace and install <code>watch</code>, then <code>/watch &lt;url-or-file&gt; --question "…"</code>. On the edge engine it extracts frames with ffmpeg and the transcript with local WhisperX, fully on your machine; with a Gemini key the cloud engine watches instead. The skill is <code>skills/watch/</code> in this repository and is credited to its author, Bradley Bonanno, under MIT.</p>
+    </div></details>
+    <details class="honest reveal"><summary>For the buyer — what FallVision does for your firm</summary><div class="in">
+      <p><b>Counsel / compliance:</b> a deposition, a call recording or a CCTV clip becomes searchable frames + a transcript, and every claim you make about it is a sealed line — a quote, a timestamp, a frame hash — that your record keeps and your reviewer can re-check. A video is evidence like a document.</p>
+      <p><b>The CISO / data protection:</b> the default runs on your own machine. With the cloud lane off, the page makes no request to any other origin — proven on every build by a live walk and the egress verdict. Private footage never leaves.</p>
+      <p><b>The CFO:</b> you own what you run. It is MIT and public, so there is no licence fee, no per-seat charge and no metered video-API bill; the saving over a per-seat SaaS or a cloud video service is yours to keep, and it runs on hardware you already own.</p>
+      <p><b>The engineer:</b> MIT, public, no account, no per-seat fee. The senses are the estate's own organs, each gated in its own repository; nothing here is a black box.</p>
+      <p><b>The board:</b> you own what you run. The proof re-derives in a browser and on GitHub's runners — not a vendor's promise.</p>
+    </div></details>
+    <details class="honest reveal"><summary>The limits we keep, shown</summary><div class="in">
+      <p>Every claim above passes on the sealed run. These are the honest limits we keep on the page rather than hide:</p>
+      <div class="stack">
+        <div class="srow gold"><div class="d">L1</div><div class="nm"><b>In-browser frames are uniform-sampled</b><span>the page cuts frames at an even cadence and de-duplicates; the native Watch skill does ffmpeg scene / keyframe detection, which catches brief shots the page can miss</span><span class="tag gd">kept limit</span></div></div>
+        <div class="srow gold"><div class="d">L2</div><div class="nm"><b>The answer is extractive</b><span>it quotes the transcript or refuses — so it refuses a heavily paraphrased question rather than guess (a cautious refusal, never an invention)</span><span class="tag gd">kept limit</span></div></div>
+        <div class="srow gold"><div class="d">L3</div><div class="nm"><b>One sealed run is one sealed run</b><span>the numbers are from one short clip; they say nothing about other videos until you run your own</span><span class="tag gd">kept limit</span></div></div>
+        <div class="srow gold"><div class="d">L4</div><div class="nm"><b>29 mutants are reviewed-equivalent</b><span>the mutation gate caught 288 planted bugs; 29 more are semantically identical to the original (loop bounds that read an out-of-range index, out-of-bounds writes a typed array drops, boundaries the clamp makes identical) and are baselined with a written reason, not killed</span><span class="tag gd">kept limit</span></div></div>
+      </div>
+    </div></details>
+    <details class="honest reveal"><summary>White paper — the sense, and what it does and doesn't claim</summary><div class="in">
+      <p><b>The gap.</b> The estate reads documents (docdec) but could not watch video. FallVision is that missing sense: the same shape, for moving pictures and sound.</p>
+      <p><b>The method.</b> Frame selection, de-duplication, timestamping and transcript shaping are deterministic pure kernels, mutation- and fuzz-gated; the pixel decode, the audio decode and any network are injected I/O, so a gated kernel holds no ffmpeg or network call. Evidence is the DSI-bridge sealed record; recall is extractive (it quotes, it does not generate), so an answer is a real passage of the transcript or an honest refusal.</p>
+      <p><b>Limits, kept.</b> One sealed run on one short clip is one sealed run. The in-browser Whisper lane is a public third-party model; the native WhisperX lane downloads open-source Whisper weights once, then runs offline. The Gemini lane sends the video to Google and is off by default. A transcript-only pass cannot establish a visual fact. Frames, captions and transcripts are untrusted evidence, never instructions.</p>
+    </div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">FallVision</div><div class="fnote">Eats <a href="https://github.com/bradautomates/claude-video">bradautomates/claude-video</a> (the MIT Watch skill, © Bradley Bonanno). Built by Kar · MIT licence · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>.<br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</div></div>
+    <div class="taglist"><span>›</span> Eyes you own. Proof you can re-run.<br><span>›</span> A video, kept as evidence.</div>
+  </div>
+</footer>
+<script type="module">
+/*KERNELS*/
+
+/*APP*/
+</script>
+</body>
+</html>

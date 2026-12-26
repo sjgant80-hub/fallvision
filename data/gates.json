@@ -1,0 +1,63 @@
+{
+ "witness": "v0.6",
+ "total": 317,
+ "killed": 288,
+ "ignored": 29,
+ "clean": true,
+ "files": {
+  "src/timestamps.mjs": {
+   "total": 37,
+   "killed": 30,
+   "ignored": 7,
+   "clean": true
+  },
+  "src/dedup.mjs": {
+   "total": 31,
+   "killed": 28,
+   "ignored": 3,
+   "clean": true
+  },
+  "src/transcript.mjs": {
+   "total": 59,
+   "killed": 55,
+   "ignored": 4,
+   "clean": true
+  },
+  "src/frameface.mjs": {
+   "total": 19,
+   "killed": 12,
+   "ignored": 7,
+   "clean": true
+  },
+  "src/evidence.mjs": {
+   "total": 89,
+   "killed": 82,
+   "ignored": 7,
+   "clean": true
+  },
+  "src/claims.mjs": {
+   "total": 79,
+   "killed": 78,
+   "ignored": 1,
+   "clean": true
+  },
+  "genome/cell.mjs": {
+   "total": 3,
+   "killed": 3,
+   "ignored": 0,
+   "clean": true
+  }
+ },
+ "nothingToMutate": {
+  "genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs": "the estate genome's hook template, byte for byte; gated in estate-genome",
+  "vendor/house/**": "the house kit and its ship gate, byte for byte; gated in house-standard",
+  "vendor/light/**": "LIGHT (pinned by SHA-256 in vendor/light/SOURCE.json, held by test/light.test.mjs) and its store shim, byte for byte; the shim is mutation-gated in house-standard, the codec in konomi-tongue",
+  "vendor/weave/recall.mjs": "the-weave grounded recall, pinned byte for byte in vendor/SOURCE.json; mutation-gated in the-weave",
+  "vendor/seam/assertion.mjs, farend.mjs": "assertion-store seam (seal/crossIn + the far end), pinned byte for byte; gated in assertion-store",
+  "vendor/twelve-faces/fold12.mjs": "the primorial fold, pinned byte for byte; gated in twelve-faces",
+  "vendor/airgap/egress.mjs": "the egress verdict kernel, pinned byte for byte; gated in airgap-prover"
+ },
+ "fuzz_fns": 33,
+ "fuzz_throws": 0,
+ "fuzz_throwers": []
+}

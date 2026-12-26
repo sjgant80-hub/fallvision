@@ -1,0 +1,11 @@
+{
+  "v": "fallvision-questions/1",
+  "note": "Questions registered before the run. 'supported' is the pre-registered expectation; refused/answered is measured.",
+  "questions": [
+    { "q": "what colour marks the opening of the clip?", "supported": true },
+    { "q": "what fills the middle of the sequence?", "supported": true },
+    { "q": "what does the end card do?", "supported": true },
+    { "q": "what is the stock price of the company that made the clip?", "supported": false },
+    { "q": "who was the director and what year was it filmed?", "supported": false }
+  ]
+}

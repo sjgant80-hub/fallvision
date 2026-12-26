@@ -1,0 +1,13 @@
+{
+ "v": "fallvision-seal/1",
+ "note": "every file that can change a result, frozen before the sealed run",
+ "files": {
+  "src/claims.mjs": "7dbff671b74a15659901536c50d930189b7ab1054361bc231ba3ff6ee462039c",
+  "src/dedup.mjs": "ae82d60c92f400bd41521731d0b173d8cbff10623c690f3d6602c1ee270254af",
+  "src/evidence.mjs": "5fe4fe23bcb1ed1ef4b48623b032b8a6b3914398c7d76c3063212ed154e4e0d6",
+  "src/frameface.mjs": "4dfc1f206750824786cc297935a1d8a4e5b79a1b9f8282930b8361c09af3041b",
+  "src/timestamps.mjs": "64c2dd3733df131b78606057418028ce1cf4744fbc8a8853084530217ea8d850",
+  "src/transcript.mjs": "64742bfbc2fcca8e84e0297dc5fb0aaac05f521ac5cc30fa88d35b1b5907a900",
+  "CLAIMS.md": "077c76bd2252d23b53a24e78d62f25cd2dbe87bbd53dc7490ac22df8c40d0a8a"
+ }
+}
