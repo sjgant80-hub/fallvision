@@ -3,5 +3,10 @@
   "path": ".github/workflows/gate.yml",
   "primitive": "git-sha1",
   "why": "GitHub can pin an Action only by its commit id: git's hash, hardened against collisions, the strongest pin GitHub offers. The pin is one exact commit of the gate, never a moving tag. Move to a content-hash pin when GitHub supports one."
+ },
+ {
+  "path": "vendor/seam/farend.mjs",
+  "primitive": "ed25519",
+  "why": "assertion-store's own receipt-signing key, vendored byte-for-byte and pinned in vendor/SOURCE.json. FallVision's evidence IDENTITY is SHA-256 (quantum-safe); Ed25519 here only signs a crossing receipt, the key's private half is non-extractable and ephemeral per far end, and FallVision's sealed run does not sign. The post-quantum signature (ML-DSA) is tracked upstream in assertion-store, not forked here."
  }
 ]

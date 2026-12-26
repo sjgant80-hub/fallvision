@@ -41,14 +41,14 @@
    "repo": "sjgant80-hub/fall-remember",
    "path": "fall-remember.mjs",
    "commit": "d6be032c03855aac6aa0fd1a8b4c6a06cd6e93e3",
-   "sha256": "bc78bec95adf260db9cfb882f42ea6d51a91f6b55f834bcdbc1173efae149d04",
+   "sha256": "6f7d81915d66b91bb488bf98f5be98f63122fad618c12b9062821211bdd31f80",
    "why": "content-addressed memory: what was watched is remembered (12-chamber store)"
   },
   "vendor/fall-remember/cam.mjs": {
    "repo": "sjgant80-hub/fall-remember",
    "path": "cam.mjs",
    "commit": "d6be032c03855aac6aa0fd1a8b4c6a06cd6e93e3",
-   "sha256": "fc4ece1e5353234011efcfe077b10bc4196e63d710d7718b9dfe0ddaabd72746",
+   "sha256": "f28483c3993ccb1b2e5a1bfc2a23e245b3ad3f90d4a8f75aca918226e3d2c1d7",
    "why": "the golden-angle balance metric fall-remember composes (zero-dep dependency of the above)"
   }
  }
