@@ -20,7 +20,7 @@ const port = 9300 + Math.floor(Math.random() * 400);
 const profile = mkdtempSync(join(tmpdir(), 'fallvision-walk-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const originOf = (u) => { try { return new URL(u).origin; } catch { return null; } };
-const isLocal = (u) => { try { const h = new URL(u).hostname; return h === '127.0.0.1' || h === 'localhost' || h === '::1'; } catch { return u.startsWith('data:') || u.startsWith('blob:'); } };
+const pageOrigin = originOf(url);
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-dev-shm-usage',
@@ -54,9 +54,10 @@ async function evaluate(expression) {
   return r.result.value;
 }
 
+// egress = an http(s) request to an origin OTHER than the page's own (data:/blob: are in-page, never egress)
 function classify(reqs) {
-  const ext = reqs.filter((r) => /^https?:/.test(r.url) && !isLocal(r.url));
-  return { requests: reqs.length, cross_origin: ext.length, with_body: ext.filter((r) => r.hasPostData).length, origins: [...new Set(reqs.map((r) => originOf(r.url)).filter(Boolean))] };
+  const ext = reqs.filter((r) => /^https?:/.test(r.url) && originOf(r.url) !== pageOrigin);
+  return { page_origin: pageOrigin, requests: reqs.length, cross_origin: ext.length, with_body: ext.filter((r) => r.hasPostData).length, egress_origins: [...new Set(ext.map((r) => originOf(r.url)))], origins: [...new Set(reqs.map((r) => originOf(r.url)).filter(Boolean))] };
 }
 
 const watchdog = setTimeout(() => { console.error('watchdog: walk exceeded 100s, forcing exit'); try { chrome.kill(); } catch { /* ignore */ } process.exit(1); }, 100000);

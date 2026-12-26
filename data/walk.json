@@ -1,13 +1,15 @@
 {
  "v": "fallvision-walk/1",
- "at": "2026-12-25T22:28:09.642Z",
- "url": "http://127.0.0.1:8817/",
+ "at": "2026-12-26T01:54:43.211Z",
+ "url": "https://sjgant80-hub.github.io/fallvision/",
  "cloud_off": {
-  "requests": 12,
+  "page_origin": "https://sjgant80-hub.github.io",
+  "requests": 13,
   "cross_origin": 0,
   "with_body": 0,
+  "egress_origins": [],
   "origins": [
-   "http://127.0.0.1:8817"
+   "https://sjgant80-hub.github.io"
   ]
  },
  "control": {
